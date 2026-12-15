@@ -1,13 +1,18 @@
 import { StorefrontClient } from "@/components/StorefrontClient";
-import { DEFAULT_PRODUCTS, DEFAULT_SITE_CONTENT } from "@/lib/seed-data";
+import { getSiteContent, listProducts } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  const [content, products] = await Promise.all([
+    getSiteContent(),
+    listProducts(),
+  ]);
+
   return (
     <StorefrontClient
-      initialContent={DEFAULT_SITE_CONTENT}
-      initialProducts={DEFAULT_PRODUCTS}
+      initialContent={content}
+      initialProducts={products}
     />
   );
 }

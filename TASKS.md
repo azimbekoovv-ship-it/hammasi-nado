@@ -27,13 +27,13 @@
 ---
 
 ## Этап 2. База данных Neon (через CLI), Drizzle ORM и серверные API
-- [ ] Установить `@neondatabase/serverless`, `drizzle-orm`, `drizzle-kit`, `dotenv`, `zod`
-- [ ] Проверить и настроить работу с Neon через CLI (`neonctl`), добавить скрипт провижининга `scripts/neon-setup.ps1` и команды `db:push` / `db:seed`
-- [ ] Описать полную Drizzle-схему (`site_content`, `products`, `qa_entries`, `chat_messages`, `feedback_submissions`) и ленивый клиент `getDb()`
-- [ ] Реализовать единый слой репозитория (`src/lib/repository.ts`): Neon Postgres при наличии `DATABASE_URL` + локальное JSON-хранилище для автономной разработки и E2E-тестов
-- [ ] Реализовать API-маршруты для витрины, контента и товаров (`/api/storefront`, `/api/content`, `/api/products`, `/api/products/[id]`)
-- [ ] Подключить витрину к живым API
-- [ ] Коммит и push в GitHub
+- [x] Установить `@neondatabase/serverless`, `drizzle-orm`, `drizzle-kit`, `dotenv`, `zod`
+- [x] Проверить и настроить работу с Neon через CLI (`neonctl`), добавить скрипт провижининга `scripts/neon-setup.ps1` и команды `db:push` / `db:seed`
+- [x] Описать полную Drizzle-схему (`site_content`, `products`, `qa_entries`, `chat_messages`, `feedback_submissions`) и ленивый клиент `getDb()`
+- [x] Реализовать единый слой репозитория (`src/lib/repository.ts`): Neon Postgres при наличии `DATABASE_URL` + локальное JSON-хранилище для автономной разработки и E2E-тестов
+- [x] Реализовать API-маршруты для витрины, контента и товаров (`/api/storefront`, `/api/content`, `/api/products`, `/api/products/[id]`)
+- [x] Подключить витрину к живым API
+- [x] Коммит и push в GitHub
 
 ---
 
