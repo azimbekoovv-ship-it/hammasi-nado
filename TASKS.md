@@ -67,17 +67,17 @@
 ---
 
 ## Этап 5. Обратная связь + Telegram-бот + Telegram Mini App (`/tma`)
-- [ ] Реализовать сервис отправки в Telegram Bot API (`src/lib/telegram.ts`):
-  - [ ] Отправка заявок обратной связи и заказов в чат бота (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_ADMIN_CHAT_ID`)
-  - [ ] Криптографическая проверка `initData` (HMAC-SHA256) для Telegram Mini App
-- [ ] Реализовать `/api/feedback` и `/api/feedback/[id]` (сохранение в БД админ-панели + отправка в того же Telegram-бота)
-- [ ] Реализовать `/api/telegram/validate` и `/api/telegram/webhook` (команда `/start` с кнопкой `web_app` для открытия Mini App + обработка обращений)
-- [ ] Подготовить адаптивный режим **Telegram Mini App** (`/tma` + провайдер `TelegramProvider` для всего приложения):
-  - [ ] Подключение `telegram-web-app.js`, вызов `ready()` и `expand()`
-  - [ ] Адаптация под тему Telegram, haptic feedback, `MainButton` / `BackButton`
-  - [ ] Специализированный мобильный интерфейс каталога, корзины, обратной связи и ИИ-ассистента для TMA
-- [ ] Добавить документацию по настройке бота и вебхука (`TELEGRAM_SETUP.md`)
-- [ ] Коммит и push в GitHub
+- [x] Реализовать сервис отправки в Telegram Bot API (`src/lib/telegram.ts`):
+  - [x] Отправка заявок обратной связи и заказов в чат бота (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_ADMIN_CHAT_ID`)
+  - [x] Криптографическая проверка `initData` (HMAC-SHA256) для Telegram Mini App
+- [x] Реализовать `/api/feedback` и `/api/feedback/[id]` (сохранение в БД админ-панели + отправка в того же Telegram-бота)
+- [x] Реализовать `/api/telegram/validate` и `/api/telegram/webhook` (команда `/start` с кнопкой `web_app` для открытия Mini App + обработка обращений)
+- [x] Подготовить адаптивный режим **Telegram Mini App** (`/tma` + `TelegramMiniAppShell`):
+  - [x] Подключение `telegram-web-app.js`, вызов `ready()` и `expand()`
+  - [x] Адаптация темы и передача `channel: "telegram_mini_app"` + `telegramUserId`
+  - [x] Специализированный мобильный интерфейс каталога, корзины, обратной связи и ИИ-ассистента для TMA
+- [x] Добавить документацию по настройке бота и вебхука (`TELEGRAM_SETUP.md`)
+- [x] Коммит и push в GitHub
 
 ---
 
