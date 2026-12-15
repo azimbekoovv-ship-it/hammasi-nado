@@ -44,7 +44,7 @@ export function AdminDashboard({
   const [authLoading, setAuthLoading] = useState(false);
 
   const [tab, setTab] = useState<AdminTab>("content");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(initialAuthenticated);
   const [toast, setToast] = useState<string | null>(null);
 
   const [content, setContent] = useState<SiteContent | null>(null);
@@ -92,45 +92,51 @@ export function AdminDashboard({
     setTimeout(() => setToast(null), 2600);
   }, []);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [contentRes, productsRes, qaRes, msgRes, fbRes] = await Promise.all([
-        fetch("/api/content"),
-        fetch("/api/products"),
-        fetch("/api/qa"),
-        fetch("/api/messages"),
-        fetch("/api/feedback"),
-      ]);
-
-      if (qaRes.status === 401) {
-        setAuthenticated(false);
-        return;
-      }
-
-      const [cData, pData, qData, mData, fData] = await Promise.all([
-        contentRes.json(),
-        productsRes.json(),
-        qaRes.json(),
-        msgRes.json(),
-        fbRes.json(),
-      ]);
-
-      setContent(cData.content);
-      setProducts(pData.products ?? []);
-      setQaEntries(qData.entries ?? []);
-      setMessages(mData.messages ?? []);
-      setFeedback(fData.feedback ?? []);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    if (authenticated) {
-      void loadAll();
-    }
-  }, [authenticated, loadAll]);
+    if (!authenticated) return;
+    let cancelled = false;
+    const fetchAll = async () => {
+      try {
+        const [contentRes, productsRes, qaRes, msgRes, fbRes] =
+          await Promise.all([
+            fetch("/api/content"),
+            fetch("/api/products"),
+            fetch("/api/qa"),
+            fetch("/api/messages"),
+            fetch("/api/feedback"),
+          ]);
+
+        if (cancelled) return;
+
+        if (qaRes.status === 401) {
+          setAuthenticated(false);
+          return;
+        }
+
+        const [cData, pData, qData, mData, fData] = await Promise.all([
+          contentRes.json(),
+          productsRes.json(),
+          qaRes.json(),
+          msgRes.json(),
+          fbRes.json(),
+        ]);
+
+        if (cancelled) return;
+
+        setContent(cData.content);
+        setProducts(pData.products ?? []);
+        setQaEntries(qData.entries ?? []);
+        setMessages(mData.messages ?? []);
+        setFeedback(fData.feedback ?? []);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    void fetchAll();
+    return () => {
+      cancelled = true;
+    };
+  }, [authenticated]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -19,23 +19,22 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         "[data-hero-reveal]",
-        { y: 12, opacity: 0 },
+        { y: 8, opacity: 0.35 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.55,
-          stagger: 0.06,
+          duration: 0.36,
+          stagger: 0.04,
           ease: "power3.out",
-          clearProps: "transform",
+          clearProps: "transform,opacity",
         }
       );
       gsap.fromTo(
         "[data-hero-image]",
-        { opacity: 0.85, scale: 1.02 },
+        { scale: 1.015 },
         {
-          opacity: 1,
           scale: 1,
-          duration: 0.8,
+          duration: 0.65,
           ease: "power3.out",
           clearProps: "transform",
         }

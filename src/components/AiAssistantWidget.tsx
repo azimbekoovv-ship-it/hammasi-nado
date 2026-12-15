@@ -29,6 +29,7 @@ export function AiAssistantWidget({
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [lastPromptNonce, setLastPromptNonce] = useState(0);
   const [sessionId] = useState(
     () => `sess_${Math.random().toString(36).slice(2, 10)}`
   );
@@ -41,15 +42,15 @@ export function AiAssistantWidget({
   ]);
 
   const listRef = useRef<HTMLDivElement>(null);
+  const turnSeqRef = useRef(1);
 
-  useEffect(() => {
-    if (externalPrompt && externalPrompt.nonce > 0) {
-      setOpen(true);
-      if (externalPrompt.text) {
-        setInput(externalPrompt.text);
-      }
+  if (externalPrompt && externalPrompt.nonce !== lastPromptNonce) {
+    setLastPromptNonce(externalPrompt.nonce);
+    setOpen(true);
+    if (externalPrompt.text) {
+      setInput(externalPrompt.text);
     }
-  }, [externalPrompt]);
+  }
 
   useEffect(() => {
     if (listRef.current) {
@@ -61,8 +62,9 @@ export function AiAssistantWidget({
     const text = rawText.trim();
     if (!text || loading) return;
 
+    const userTurnId = `u_${++turnSeqRef.current}`;
     const userTurn: ChatTurn = {
-      id: `u_${Date.now()}`,
+      id: userTurnId,
       role: "user",
       text,
     };
@@ -88,7 +90,7 @@ export function AiAssistantWidget({
       setMessages((prev) => [
         ...prev,
         {
-          id: `a_${Date.now()}`,
+          id: `a_${++turnSeqRef.current}`,
           role: "assistant",
           text: data.reply,
           source: data.source,
@@ -98,7 +100,7 @@ export function AiAssistantWidget({
       setMessages((prev) => [
         ...prev,
         {
-          id: `err_${Date.now()}`,
+          id: `err_${++turnSeqRef.current}`,
           role: "assistant",
           text: "Не удалось получить ответ прямо сейчас. Напишите нам через форму обратной связи или позвоните по номеру +998 (71) 200-48-19.",
         },

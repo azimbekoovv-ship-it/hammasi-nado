@@ -50,37 +50,42 @@ export function TelegramMiniAppShell({
   const [inTelegram, setInTelegram] = useState(false);
 
   useEffect(() => {
-    const wa = window.Telegram?.WebApp;
-    if (!wa) return;
+    let cancelled = false;
+    const syncTelegram = async () => {
+      const wa = window.Telegram?.WebApp;
+      if (!wa) return;
 
-    wa.ready();
-    wa.expand();
-    wa.setHeaderColor?.("#f5f5f2");
-    wa.setBackgroundColor?.("#f5f5f2");
+      wa.ready();
+      wa.expand();
+      wa.setHeaderColor?.("#f5f5f2");
+      wa.setBackgroundColor?.("#f5f5f2");
 
-    const hasInitData = Boolean(wa.initData && wa.initData.length > 0);
-    setInTelegram(hasInitData);
+      const hasInitData = Boolean(wa.initData && wa.initData.length > 0);
+      await Promise.resolve();
+      if (cancelled) return;
 
-    const unsafeUser = wa.initDataUnsafe?.user;
-    if (unsafeUser) {
-      setTgUser({
-        id: String(unsafeUser.id),
-        name: [unsafeUser.first_name, unsafeUser.last_name]
-          .filter(Boolean)
-          .join(" "),
-        verified: false,
-      });
-    }
+      setInTelegram(hasInitData);
 
-    if (hasInitData && wa.initData) {
-      fetch("/api/telegram/validate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ initData: wa.initData }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.user) {
+      const unsafeUser = wa.initDataUnsafe?.user;
+      if (unsafeUser) {
+        setTgUser({
+          id: String(unsafeUser.id),
+          name: [unsafeUser.first_name, unsafeUser.last_name]
+            .filter(Boolean)
+            .join(" "),
+          verified: false,
+        });
+      }
+
+      if (hasInitData && wa.initData) {
+        try {
+          const res = await fetch("/api/telegram/validate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ initData: wa.initData }),
+          });
+          const data = await res.json();
+          if (!cancelled && data.user) {
             setTgUser({
               id: String(data.user.id),
               name: [data.user.first_name, data.user.last_name]
@@ -89,9 +94,16 @@ export function TelegramMiniAppShell({
               verified: Boolean(data.valid),
             });
           }
-        })
-        .catch(() => {});
-    }
+        } catch {
+          // ignore network validation error in preview
+        }
+      }
+    };
+
+    void syncTelegram();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
