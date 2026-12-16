@@ -88,11 +88,7 @@ export function StorefrontClient({
 
   return (
     <div className="min-h-screen bg-[var(--bg-page)]">
-      <BrandIntroSplash
-        brandName={initialContent.brand_name}
-        brandShortName={initialContent.brand_short_name}
-        seasonLabel={initialContent.season_label}
-      />
+      <BrandIntroSplash brandName={initialContent.brand_name} />
 
       <Navbar
         brandName={initialContent.brand_name}
