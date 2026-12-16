@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { AiAssistantWidget } from "@/components/AiAssistantWidget";
 import { BrandIntroSplash } from "@/components/BrandIntroSplash";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CatalogSection } from "@/components/CatalogSection";
+import { CategoryShowcaseStrip } from "@/components/CategoryShowcaseStrip";
 import { FeedbackSection } from "@/components/FeedbackSection";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
@@ -28,11 +29,13 @@ export function StorefrontClient({
 }: StorefrontClientProps) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>("Все");
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [assistantPrompt, setAssistantPrompt] = useState<{
     text: string;
     nonce: number;
   } | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleAddToCart = useCallback((product: Product, size: string) => {
     setCart((prev) => {
@@ -93,8 +96,13 @@ export function StorefrontClient({
       <Navbar
         brandName={initialContent.brand_name}
         brandShortName={initialContent.brand_short_name}
+        seasonLabel={initialContent.season_label}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
+        onSelectCategory={setSelectedCategory}
+        onFocusSearch={() => {
+          setTimeout(() => searchInputRef.current?.focus(), 350);
+        }}
         isTelegramMiniApp={isTelegramMiniApp}
       />
 
@@ -108,16 +116,28 @@ export function StorefrontClient({
           }
         />
 
+        <CategoryShowcaseStrip onSelectCategory={setSelectedCategory} />
+
+        <LookbookSection
+          content={initialContent}
+          onAskSize={() =>
+            openAssistantWith(
+              `Расскажите про размерную сетку ${initialContent.brand_name}`
+            )
+          }
+        />
+
         <CatalogSection
           products={initialProducts}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+          searchInputRef={searchInputRef}
           onSelectProduct={setActiveProduct}
           onQuickAdd={(product, size) => {
             handleAddToCart(product, size);
             setCartOpen(true);
           }}
         />
-
-        <LookbookSection content={initialContent} />
 
         <FeedbackSection
           content={initialContent}

@@ -89,28 +89,26 @@ export function BrandIntroSplash({ brandName }: BrandIntroSplashProps) {
   if (done) return null;
 
   return (
-    <div
-      data-testid="brand-intro-splash"
-      className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
-    >
-      {/* Unified zooming layer: background + architectural frame + brand title */}
+    <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
+      {/* Unified zooming layer: background + brand title */}
       <div
         ref={stageRef}
+        data-testid="brand-intro-splash"
         onClick={skipIntro}
         role="status"
         aria-live="polite"
-        className="pointer-events-auto relative flex h-full w-full origin-center cursor-pointer items-center justify-center bg-[var(--bg-page)] px-6 will-change-transform select-none"
+        className="pointer-events-auto relative flex h-full w-full origin-center cursor-pointer items-center justify-center bg-[#e4e4e4] px-6 will-change-transform select-none"
       >
-        {/* Subtle limestone atelier backdrop so the background zoom is visibly felt */}
+        {/* Subtle monochrome studio backdrop so the background zoom melts straight into the monochrome hero */}
         <img
-          src="/images/lookbook-atelier.jpg"
+          src="/images/editorial-portrait.jpg"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.18]"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top grayscale opacity-[0.16]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[var(--bg-page)]/76"
+          className="pointer-events-none absolute inset-0 bg-[#e4e4e4]/75"
         />
 
         {/* Brand name moving in exact lockstep with the background */}

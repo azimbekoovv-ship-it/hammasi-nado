@@ -160,19 +160,19 @@ export function AiAssistantWidget({
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             data-testid="ai-assistant-panel"
             aria-label={`Консультант ${brandName}`}
-            className="mb-3 flex h-[520px] max-h-[calc(100vh-110px)] w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-[16px] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] shadow-[0_8px_24px_rgba(0,0,0,0.08)] sm:w-[396px]"
+            className="mb-3 flex h-[520px] max-h-[calc(100vh-110px)] w-[calc(100vw-2.5rem)] flex-col overflow-hidden border border-black/20 bg-white shadow-[0_12px_32px_rgba(0,0,0,0.14)] sm:w-[396px]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[var(--hairline)] bg-[var(--bg-page)] px-4 py-3.5">
+            <div className="flex items-center justify-between border-b border-black/10 bg-[#0a0a0a] px-4 py-3.5 text-white">
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-[6px] bg-[var(--accent-indigo)] px-1.5 font-mono text-[11px] font-medium text-white">
+                <span className="inline-flex h-7 min-w-[28px] items-center justify-center border border-white/30 px-1.5 font-mono text-[11px] font-medium text-white">
                   {brandShortName}
                 </span>
                 <div>
-                  <p className="text-[14px] font-medium text-[var(--ink-primary)]">
+                  <p className="font-display text-[12px] font-bold uppercase tracking-[0.1em] text-white">
                     Консультант {brandName}
                   </p>
-                  <p className="text-[12px] text-[var(--ink-muted)]">
+                  <p className="text-[11px] text-white/60">
                     База знаний и ИИ-стилист
                   </p>
                 </div>
@@ -180,7 +180,7 @@ export function AiAssistantWidget({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+                className="inline-flex h-8 w-8 items-center justify-center text-white/70 transition-colors duration-150 hover:text-white"
                 aria-label="Свернуть чат"
               >
                 <X className="h-4 w-4" strokeWidth={1.5} />
@@ -276,7 +276,7 @@ export function AiAssistantWidget({
         onClick={() => setOpen((prev) => !prev)}
         data-testid="ai-assistant-toggle"
         aria-expanded={open}
-        className="inline-flex h-12 items-center gap-2.5 rounded-[12px] border border-[var(--hairline-strong)] bg-[var(--ink-primary)] px-4 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(0,0,0,0.12)] transition-colors duration-150 hover:bg-[var(--accent-indigo)] active:scale-[0.98]"
+        className="inline-flex h-12 items-center gap-2.5 border border-white/15 bg-[#0a0a0a] px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-colors duration-150 hover:bg-[#262626] active:scale-[0.98]"
       >
         <MessageSquare className="h-4 w-4 text-white/90" strokeWidth={1.5} />
         <span>{open ? "Скрыть чат" : "Консультант"}</span>

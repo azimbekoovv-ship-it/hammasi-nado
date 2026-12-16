@@ -7,36 +7,40 @@ interface FooterProps {
 
 export function Footer({ content }: FooterProps) {
   return (
-    <footer className="border-t border-[var(--hairline)] bg-[var(--bg-surface)]">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+    <footer className="bg-[#0a0a0a] text-white">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between lg:px-10">
         <div>
-          <p className="flex items-center gap-2 text-[15px] font-medium text-[var(--ink-primary)]">
-            <span className="inline-flex h-6 items-center justify-center rounded-[4px] bg-[var(--accent-indigo)] px-1.5 font-mono text-[11px] font-medium text-white">
+          <p className="flex items-center gap-2.5 text-white">
+            <span className="inline-flex h-6 items-center justify-center border border-white/30 px-1.5 font-mono text-[11px] font-medium text-white">
               {content.brand_short_name}
             </span>
-            <span className="font-brand text-[20px] font-normal italic leading-none">
+            <span className="font-display text-[15px] font-extrabold uppercase tracking-[0.16em]">
               {content.brand_name}
             </span>
           </p>
-          <p className="mt-1 text-[13px] text-[var(--ink-muted)]">
-            {content.address} · <span className="font-mono tabular-nums">{content.phone}</span>
+          <p className="mt-2 text-[12px] text-white/60">
+            {content.address} ·{" "}
+            <span className="font-mono tabular-nums">{content.phone}</span>
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 text-[13px] text-[var(--ink-secondary)]">
-          <a href="#catalog" className="hover:text-[var(--ink-primary)]">
+        <div className="flex flex-wrap items-center gap-6 text-[11px] font-medium uppercase tracking-[0.14em] text-white/75">
+          <a href="#catalog" className="transition-colors hover:text-white">
             Каталог
           </a>
-          <a href="#atelier" className="hover:text-[var(--ink-primary)]">
+          <a href="#atelier" className="transition-colors hover:text-white">
             Материалы
           </a>
-          <a href="#contact" className="hover:text-[var(--ink-primary)]">
+          <a href="#contact" className="transition-colors hover:text-white">
             Обратная связь
           </a>
-          <Link href="/tma" className="hover:text-[var(--ink-primary)]">
-            Telegram Mini App
+          <Link href="/tma" className="transition-colors hover:text-white">
+            Telegram App
           </Link>
-          <Link href="/admin" className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)]">
+          <Link
+            href="/admin"
+            className="text-white/50 transition-colors hover:text-white"
+          >
             Админ-панель
           </Link>
         </div>

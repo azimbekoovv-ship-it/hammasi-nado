@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Cormorant_Garamond,
   JetBrains_Mono,
   Manrope,
   Molle,
+  Montserrat,
 } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
@@ -15,10 +15,10 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const cormorant = Cormorant_Garamond({
+const montserrat = Montserrat({
   subsets: ["latin", "cyrillic"],
-  weight: ["400", "500"],
-  variable: "--font-cormorant",
+  weight: ["500", "600", "700", "800", "900"],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
@@ -38,15 +38,15 @@ const molle = Molle({
 });
 
 export const metadata: Metadata = {
-  title: "Hammasi Nado (HN) — Магазин современной одежды в Ташкенте",
+  title: "Hammasi Nado (HN) — Архитектурная городская одежда в Ташкенте",
   description:
-    "Hammasi Nado — капсульные коллекции одежды из узбекского хлопка, льна и шёлка. Цены в сумах, доставка по Узбекистану и персональный ИИ-консультант.",
+    "Hammasi Nado — монохромная коллекция современной одежды в Ташкенте. Цены в узбекских сумах, доставка по Узбекистану и ИИ-консультант.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f5f5f2",
+  themeColor: "#0a0a0a",
 };
 
 export default function RootLayout({
@@ -57,7 +57,7 @@ export default function RootLayout({
   return (
     <html
       lang="ru"
-      className={`${manrope.variable} ${cormorant.variable} ${jetbrainsMono.variable} ${molle.variable}`}
+      className={`${manrope.variable} ${montserrat.variable} ${jetbrainsMono.variable} ${molle.variable}`}
     >
       <head>
         <Script

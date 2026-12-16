@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Heart, Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { formatUzs } from "@/lib/format";
 import { PRODUCT_CATEGORIES } from "@/lib/seed-data";
@@ -9,17 +9,25 @@ import type { Product } from "@/types/store";
 
 interface CatalogSectionProps {
   products: Product[];
+  selectedCategory: string;
+  onSelectCategory: (category: string) => void;
+  searchInputRef?: React.RefObject<HTMLInputElement | null>;
   onSelectProduct: (product: Product) => void;
   onQuickAdd: (product: Product, size: string) => void;
 }
 
 export function CatalogSection({
   products,
+  selectedCategory,
+  onSelectCategory,
+  searchInputRef,
   onSelectProduct,
   onQuickAdd,
 }: CatalogSectionProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>("Все");
   const [query, setQuery] = useState("");
+  const [wishlist, setWishlist] = useState<number[]>([]);
+  const localRef = useRef<HTMLInputElement>(null);
+  const inputRef = searchInputRef ?? localRef;
 
   const categories = useMemo(() => {
     const existing = new Set<string>(PRODUCT_CATEGORIES);
@@ -43,200 +51,208 @@ export function CatalogSection({
     });
   }, [products, selectedCategory, query]);
 
+  const toggleWishlist = (id: number) => {
+    setWishlist((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
   return (
-    <section
-      id="catalog"
-      className="mx-auto max-w-[1440px] px-6 py-20 lg:px-8 lg:py-24"
-    >
-      <div className="flex flex-col gap-6 border-b border-[var(--hairline)] pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h2 className="font-display text-[34px] font-normal leading-[1.12] tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[42px]">
-            Каталог коллекции
-          </h2>
-          <p className="mt-2 text-[14px] text-[var(--ink-secondary)]">
-            Все цены указаны в узбекских сумах с учётом примерки в Ташкенте
-          </p>
-        </div>
+    <section id="catalog" className="bg-white py-16 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
+        {/* Header Row ("THE DAILY ROTATION" + "VIEW ALL") */}
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="font-display text-[22px] font-extrabold uppercase tracking-[0.06em] text-[#0a0a0a] sm:text-[26px]">
+              Ежедневная ротация
+            </h2>
+            <p className="mt-1.5 text-[13px] text-[#6e6e6e]">
+              Актуальная капсула с ценами в узбекских сумах
+            </p>
+          </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
-            strokeWidth={1.5}
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск по названию или артикулу"
-            aria-label="Поиск по каталогу"
-            className="h-10 w-full rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] pl-9 pr-3 text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--accent-indigo)]"
-          />
-        </div>
-      </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="relative w-full sm:w-64">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6e6e6e]"
+                strokeWidth={1.5}
+              />
+              <input
+                ref={inputRef}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Поиск или артикул"
+                aria-label="Поиск по каталогу"
+                className="h-9 w-full border border-black/15 bg-[#f5f5f5] pl-9 pr-3 text-[13px] text-[#0a0a0a] placeholder:text-[#6e6e6e] transition-colors duration-150 focus:border-[#0a0a0a] focus:bg-white"
+              />
+            </div>
 
-      {/* Category filters */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <SlidersHorizontal
-          className="mr-1 h-4 w-4 text-[var(--ink-muted)]"
-          strokeWidth={1.5}
-          aria-hidden="true"
-        />
-        {categories.map((category) => {
-          const active = selectedCategory === category;
-          return (
             <button
-              key={category}
               type="button"
-              onClick={() => setSelectedCategory(category)}
-              className={`h-9 rounded-[8px] px-3.5 text-[13px] font-medium transition-colors duration-150 ${
-                active
-                  ? "bg-[var(--accent-indigo)] text-white"
-                  : "border border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
-              }`}
+              onClick={() => {
+                onSelectCategory("Все");
+                setQuery("");
+              }}
+              className="shrink-0 border-b border-[#0a0a0a] pb-0.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0a0a0a] transition-opacity duration-150 hover:opacity-65"
             >
-              {category}
+              Смотреть все
             </button>
-          );
-        })}
-        <span className="ml-auto font-mono text-[12px] tabular-nums text-[var(--ink-muted)]">
-          Позиций: {filtered.length}
-        </span>
-      </div>
-
-      {/* Asymmetric Editorial Product Grid */}
-      {filtered.length === 0 ? (
-        <div className="mt-12 rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-12 text-center">
-          <p className="text-[15px] text-[var(--ink-primary)]">
-            По вашему запросу изделий не найдено
-          </p>
-          <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
-            Попробуйте сбросить фильтр категории или изменить поисковый запрос
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedCategory("Все");
-              setQuery("");
-            }}
-            className="mt-4 inline-flex h-9 items-center rounded-[8px] bg-[var(--ink-primary)] px-4 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-indigo)]"
-          >
-            Показать все модели
-          </button>
+          </div>
         </div>
-      ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((product, idx) => {
-              const isEditorialSpan =
-                product.featured &&
-                selectedCategory === "Все" &&
-                !query &&
-                idx === 0;
 
-              return (
-                <motion.article
-                  key={product.id}
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{
-                    duration: 0.28,
-                    delay: Math.min(idx * 0.04, 0.24),
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  data-testid={`product-card-${product.sku}`}
-                  className={`group flex flex-col overflow-hidden rounded-[12px] border border-[var(--hairline)] bg-[var(--bg-surface)] transition-colors duration-150 hover:border-[var(--hairline-strong)] ${
-                    isEditorialSpan ? "sm:col-span-2 lg:grid lg:grid-cols-2" : ""
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => onSelectProduct(product)}
-                    className={`relative block overflow-hidden bg-[var(--bg-raised)] text-left ${
-                      isEditorialSpan
-                        ? "aspect-[4/3] lg:aspect-auto lg:h-full"
-                        : "aspect-[3/4]"
-                    }`}
+        {/* Minimal Category Tabs with Animated Active Indicator */}
+        <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-black/10 pb-4">
+          {categories.map((category) => {
+            const active = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => onSelectCategory(category)}
+                className={`relative h-8 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors duration-150 ${
+                  active
+                    ? "bg-[#0a0a0a] text-white"
+                    : "bg-[#f5f5f5] text-[#404040] hover:bg-[#e8e8e8] hover:text-[#0a0a0a]"
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+          <span className="ml-auto font-mono text-[11px] tabular-nums text-[#6e6e6e]">
+            {filtered.length} поз.
+          </span>
+        </div>
+
+        {/* 4-Column Flat-Lay Monochrome Grid */}
+        {filtered.length === 0 ? (
+          <div className="mt-10 border border-black/10 bg-[#f5f5f5] p-12 text-center">
+            <p className="text-[14px] font-medium text-[#0a0a0a]">
+              По вашему запросу изделий не найдено
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onSelectCategory("Все");
+                setQuery("");
+              }}
+              className="mt-4 inline-flex h-10 items-center bg-[#0a0a0a] px-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-white"
+            >
+              Показать все модели
+            </button>
+          </div>
+        ) : (
+          <div className="mt-7 grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+            <AnimatePresence initial={false}>
+              {filtered.map((product, idx) => {
+                const liked = wishlist.includes(product.id);
+                return (
+                  <motion.article
+                    key={product.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{
+                      duration: 0.24,
+                      delay: Math.min(idx * 0.03, 0.15),
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    data-testid={`product-card-${product.sku}`}
+                    className="group flex flex-col"
                   >
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name}
-                      className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-95"
-                      loading={idx < 3 ? "eager" : "lazy"}
-                    />
-                  </button>
-
-                  <div className="flex flex-1 flex-col justify-between p-5">
-                    <div>
-                      {/* Signature detail: SKU stitch code + availability dot */}
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-2 font-mono text-[12px] tabular-nums text-[var(--ink-muted)]">
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              product.inStock
-                                ? "bg-[var(--accent-indigo)]"
-                                : "bg-[var(--ink-muted)]"
-                            }`}
-                          />
-                          {product.sku}
-                        </span>
-                        <span className="text-[12px] text-[var(--ink-muted)]">
-                          {product.category}
-                        </span>
-                      </div>
-
+                    {/* Square Cool-Grey Studio Flat-Lay Tile */}
+                    <div className="relative aspect-square overflow-hidden bg-[#e8e8e8]">
                       <button
                         type="button"
                         onClick={() => onSelectProduct(product)}
-                        className="mt-2 block text-left text-[17px] font-medium leading-[1.35] text-[var(--ink-primary)] transition-colors duration-150 hover:text-[var(--accent-indigo)]"
+                        className="block h-full w-full text-left"
                       >
-                        {product.name}
+                        <img
+                          src={product.imageUrl}
+                          alt={product.name}
+                          loading={idx < 4 ? "eager" : "lazy"}
+                          className="h-full w-full object-cover grayscale transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                        />
                       </button>
 
-                      <p className="mt-2 text-[13px] leading-[1.5] text-[var(--ink-secondary)]">
-                        {product.fabric}
-                      </p>
+                      {/* Minimal top-right wishlist heart */}
+                      <button
+                        type="button"
+                        onClick={() => toggleWishlist(product.id)}
+                        aria-label={`Добавить ${product.name} в избранное`}
+                        className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center text-[#0a0a0a]/75 transition-colors duration-150 hover:text-[#0a0a0a]"
+                      >
+                        <Heart
+                          className="h-4 w-4"
+                          strokeWidth={1.5}
+                          fill={liked ? "#0a0a0a" : "none"}
+                        />
+                      </button>
 
-                      {isEditorialSpan && (
-                        <p className="mt-3 text-[14px] leading-[1.6] text-[var(--ink-secondary)]">
-                          {product.description}
-                        </p>
-                      )}
+                      {/* Crisp Quick-Add Bar on Hover / Always Accessible */}
+                      <div className="absolute inset-x-0 bottom-0 translate-y-full bg-[#0a0a0a]/95 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 focus-within:translate-y-0">
+                        <button
+                          type="button"
+                          disabled={!product.inStock}
+                          onClick={() =>
+                            onQuickAdd(
+                              product,
+                              product.sizes[1] ?? product.sizes[0] ?? "M"
+                            )
+                          }
+                          data-testid={`quick-add-${product.sku}`}
+                          className="flex h-10 w-full items-center justify-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-150 hover:bg-[#262626] disabled:opacity-45"
+                        >
+                          {product.inStock ? "В корзину" : "Нет в наличии"}
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-4">
+                    {/* Minimal Typographic Product Info */}
+                    <div className="mt-3.5 flex items-start justify-between gap-2">
                       <div>
+                        <button
+                          type="button"
+                          onClick={() => onSelectProduct(product)}
+                          className="block text-left font-display text-[12px] font-bold uppercase leading-[1.35] tracking-[0.04em] text-[#0a0a0a] transition-opacity duration-150 hover:opacity-65"
+                        >
+                          {product.name}
+                        </button>
                         <p
                           data-testid={`product-price-${product.sku}`}
-                          className="text-[16px] font-medium tabular-nums text-[var(--ink-primary)]"
+                          className="mt-1 font-mono text-[13px] font-normal tabular-nums text-[#404040]"
                         >
                           {formatUzs(product.priceUzs)}
                         </p>
-                        <p className="mt-0.5 text-[12px] text-[var(--ink-muted)]">
-                          Размеры: {product.sizes.join(", ")}
-                        </p>
                       </div>
 
-                      <button
-                        type="button"
-                        disabled={!product.inStock}
-                        onClick={() =>
-                          onQuickAdd(product, product.sizes[1] ?? product.sizes[0] ?? "M")
-                        }
-                        data-testid={`quick-add-${product.sku}`}
-                        className="inline-flex h-9 items-center justify-center rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-page)] px-3.5 text-[13px] font-medium text-[var(--ink-primary)] transition-colors duration-150 hover:border-[var(--accent-indigo)] hover:bg-[var(--accent-indigo)] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
-                      >
-                        {product.inStock ? "В корзину" : "Нет в наличии"}
-                      </button>
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#6e6e6e]">
+                        {product.sku}
+                      </span>
                     </div>
-                  </div>
-                </motion.article>
-              );
-            })}
-          </AnimatePresence>
-        </div>
-      )}
+
+                    {/* Mobile / Touch Quick Add Link */}
+                    <button
+                      type="button"
+                      disabled={!product.inStock}
+                      onClick={() =>
+                        onQuickAdd(
+                          product,
+                          product.sizes[1] ?? product.sizes[0] ?? "M"
+                        )
+                      }
+                      className="mt-2.5 w-fit border-b border-black/30 pb-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#0a0a0a]/80 lg:hidden"
+                    >
+                      {product.inStock ? "В корзину" : "Нет в наличии"}
+                    </button>
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

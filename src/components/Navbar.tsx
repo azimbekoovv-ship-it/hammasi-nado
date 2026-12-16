@@ -2,115 +2,180 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Menu, Search, Send, ShoppingBag, User, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 interface NavbarProps {
   brandName: string;
   brandShortName: string;
+  seasonLabel: string;
   cartCount: number;
   onOpenCart: () => void;
+  onSelectCategory?: (category: string) => void;
+  onFocusSearch?: () => void;
   isTelegramMiniApp?: boolean;
 }
 
 export function Navbar({
   brandName,
   brandShortName,
+  seasonLabel,
   cartCount,
   onOpenCart,
+  onSelectCategory,
+  onFocusSearch,
   isTelegramMiniApp = false,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navLinks = [
-    { href: "#catalog", label: "Каталог" },
-    { href: "#atelier", label: "Материалы" },
-    { href: "#contact", label: "Шоурум" },
-  ];
+  const handleCategoryNav = (cat: string) => {
+    setMobileOpen(false);
+    onSelectCategory?.(cat);
+    const el = document.getElementById("catalog");
+    el?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--bg-page)]/92 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-6 lg:px-8">
-        <div className="flex items-center gap-8">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 text-[16px] font-medium tracking-[0.02em] text-[var(--ink-primary)] transition-colors duration-150 hover:text-[var(--accent-indigo)]"
-          >
-            <span
-              data-testid="brand-short-badge"
-              className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-[6px] bg-[var(--accent-indigo)] px-1.5 font-mono text-[12px] font-medium tracking-[0.04em] text-white"
-            >
-              {brandShortName}
-            </span>
-            <span
-              data-testid="brand-full-name"
-              className="font-brand text-[22px] font-normal italic leading-none tracking-[0.01em]"
-            >
-              {brandName}
-            </span>
-          </Link>
+    <header className="sticky top-0 z-40">
+      {/* Top Obsidian Announcement Bar */}
+      <div className="flex h-8 items-center justify-center bg-[#0a0a0a] px-4 text-center">
+        <a
+          href="#catalog"
+          className="text-[11px] font-medium uppercase tracking-[0.2em] text-white/90 transition-colors duration-150 hover:text-white"
+        >
+          {seasonLabel} — Смотреть коллекцию
+        </a>
+      </div>
 
-          <nav className="hidden items-center gap-6 md:flex" aria-label="Основная навигация">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-[14px] font-normal text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--ink-primary)]"
+      {/* Main Centered Architectural Nav */}
+      <div className="border-b border-black/10 bg-[#e4e4e4]/92 backdrop-blur-md">
+        <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-3 items-center px-5 lg:px-8">
+          {/* Left Navigation */}
+          <div className="flex items-center">
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="inline-flex h-9 w-9 items-center justify-center text-[#0a0a0a] lg:hidden"
+              aria-label={mobileOpen ? "Закрыть меню" : "Открыть меню"}
+            >
+              {mobileOpen ? (
+                <X className="h-5 w-5" strokeWidth={1.5} />
+              ) : (
+                <Menu className="h-5 w-5" strokeWidth={1.5} />
+              )}
+            </button>
+
+            <nav
+              className="hidden items-center gap-6 lg:flex"
+              aria-label="Основная навигация"
+            >
+              <button
+                type="button"
+                onClick={() => handleCategoryNav("Все")}
+                className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
               >
-                {link.label}
+                Каталог
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCategoryNav("Верхняя одежда")}
+                className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
+              >
+                Верхняя одежда
+              </button>
+              <a
+                href="#atelier"
+                className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
+              >
+                Материалы
               </a>
-            ))}
+              <a
+                href="#contact"
+                className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
+              >
+                Шоурум
+              </a>
+            </nav>
+          </div>
+
+          {/* Center Bold Wordmark */}
+          <div className="flex justify-center">
+            <Link
+              href="/"
+              className="flex items-center gap-2 text-center text-[#0a0a0a] transition-opacity duration-150 hover:opacity-75"
+            >
+              <span
+                data-testid="brand-short-badge"
+                className="sr-only sm:not-sr-only sm:inline-flex sm:h-5 sm:items-center sm:bg-[#0a0a0a] sm:px-1.5 sm:font-mono sm:text-[10px] sm:font-medium sm:tracking-[0.08em] sm:text-white"
+              >
+                {brandShortName}
+              </span>
+              <span
+                data-testid="brand-full-name"
+                className="font-display text-[15px] font-extrabold uppercase tracking-[0.16em] sm:text-[18px]"
+              >
+                {brandName}
+              </span>
+            </Link>
+          </div>
+
+          {/* Right Minimal Icon Controls */}
+          <div className="flex items-center justify-end gap-1 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                onFocusSearch?.();
+                const el = document.getElementById("catalog");
+                el?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="inline-flex h-9 w-9 items-center justify-center text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
+              aria-label="Поиск по каталогу"
+            >
+              <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
+            </button>
+
             {!isTelegramMiniApp && (
               <>
                 <Link
-                  href="/tma"
-                  className="text-[14px] font-normal text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--ink-primary)]"
-                >
-                  Telegram App
-                </Link>
-                <Link
                   href="/admin"
-                  className="text-[14px] font-normal text-[var(--ink-muted)] transition-colors duration-150 hover:text-[var(--ink-primary)]"
+                  className="inline-flex h-9 w-9 items-center justify-center text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
+                  aria-label="Админ-панель"
+                  title="Админ-панель"
                 >
-                  Админ-панель
+                  <User className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                </Link>
+
+                <Link
+                  href="/tma"
+                  className="hidden h-9 w-9 items-center justify-center text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a] sm:inline-flex"
+                  aria-label="Telegram Mini App"
+                  title="Telegram Mini App"
+                >
+                  <Send className="h-[17px] w-[17px]" strokeWidth={1.5} />
                 </Link>
               </>
             )}
-          </nav>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onOpenCart}
-            data-testid="open-cart-button"
-            className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-[var(--ink-primary)] px-4 text-[14px] font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-indigo)] active:scale-[0.98]"
-          >
-            <ShoppingBag className="h-4 w-4 text-white/90" strokeWidth={1.5} />
-            <span>Корзина</span>
-            <span
-              data-testid="cart-count"
-              className="ml-0.5 inline-flex min-w-[20px] items-center justify-center rounded-[4px] bg-white/15 px-1.5 py-0.5 font-mono text-[12px] tabular-nums text-white"
+            <button
+              type="button"
+              onClick={onOpenCart}
+              data-testid="open-cart-button"
+              aria-label="Открыть корзину"
+              className="relative inline-flex h-9 items-center gap-1.5 px-2 text-[#0a0a0a] transition-opacity duration-150 hover:opacity-75"
             >
-              {cartCount}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] md:hidden"
-            aria-label={mobileOpen ? "Закрыть меню" : "Открыть меню"}
-          >
-            {mobileOpen ? (
-              <X className="h-4 w-4" strokeWidth={1.5} />
-            ) : (
-              <Menu className="h-4 w-4" strokeWidth={1.5} />
-            )}
-          </button>
+              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              <span
+                data-testid="cart-count"
+                className="font-mono text-[12px] font-medium tabular-nums text-[#0a0a0a]"
+              >
+                {cartCount}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -118,36 +183,54 @@ export function Navbar({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="border-t border-[var(--hairline)] bg-[var(--bg-surface)] px-6 py-4 md:hidden"
+            className="border-b border-black/10 bg-[#0a0a0a] px-6 py-5 text-white lg:hidden"
           >
             <nav className="flex flex-col gap-3">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="py-1.5 text-[15px] text-[var(--ink-primary)]"
-                >
-                  {link.label}
-                </a>
-              ))}
+              <button
+                type="button"
+                onClick={() => handleCategoryNav("Все")}
+                className="py-1.5 text-left text-[12px] font-medium uppercase tracking-[0.16em] text-white"
+              >
+                Каталог
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCategoryNav("Верхняя одежда")}
+                className="py-1.5 text-left text-[12px] font-medium uppercase tracking-[0.16em] text-white/80"
+              >
+                Верхняя одежда
+              </button>
+              <a
+                href="#atelier"
+                onClick={() => setMobileOpen(false)}
+                className="py-1.5 text-[12px] font-medium uppercase tracking-[0.16em] text-white/80"
+              >
+                Материалы
+              </a>
+              <a
+                href="#contact"
+                onClick={() => setMobileOpen(false)}
+                className="py-1.5 text-[12px] font-medium uppercase tracking-[0.16em] text-white/80"
+              >
+                Шоурум и связь
+              </a>
               {!isTelegramMiniApp && (
-                <>
+                <div className="mt-2 flex gap-5 border-t border-white/15 pt-3">
                   <Link
                     href="/tma"
                     onClick={() => setMobileOpen(false)}
-                    className="py-1.5 text-[15px] text-[var(--ink-secondary)]"
+                    className="text-[11px] uppercase tracking-[0.14em] text-white/70"
                   >
                     Telegram App
                   </Link>
                   <Link
                     href="/admin"
                     onClick={() => setMobileOpen(false)}
-                    className="py-1.5 text-[15px] text-[var(--ink-muted)]"
+                    className="text-[11px] uppercase tracking-[0.14em] text-white/70"
                   >
                     Админ-панель
                   </Link>
-                </>
+                </div>
               )}
             </nav>
           </motion.div>

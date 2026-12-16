@@ -54,13 +54,13 @@ export function ProductModal({
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="grid max-h-[90vh] w-full max-w-[860px] grid-cols-1 overflow-y-auto rounded-[16px] border border-[var(--hairline)] bg-[var(--bg-surface)] shadow-[0_8px_24px_rgba(0,0,0,0.08)] md:grid-cols-2"
+            className="grid max-h-[90vh] w-full max-w-[860px] grid-cols-1 overflow-y-auto border border-black/20 bg-white shadow-[0_12px_36px_rgba(0,0,0,0.14)] md:grid-cols-2"
           >
-            <div className="relative aspect-[3/4] bg-[var(--bg-raised)] md:aspect-auto">
+            <div className="relative aspect-[3/4] bg-[#e8e8e8] md:aspect-auto">
               <img
                 src={product.imageUrl}
                 alt={product.name}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover grayscale"
               />
             </div>
 

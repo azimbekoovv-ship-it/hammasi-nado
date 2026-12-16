@@ -6,6 +6,13 @@ test.describe("NAQSH Atelier — Full E2E Suite", () => {
   }) => {
     await page.goto("/");
 
+    // Wait for intro splash to finish or skip cleanly
+    const splash = page.getByTestId("brand-intro-splash");
+    if (await splash.isVisible().catch(() => false)) {
+      await splash.click().catch(() => {});
+      await splash.waitFor({ state: "hidden", timeout: 5_000 }).catch(() => {});
+    }
+
     await expect(page.getByTestId("brand-full-name")).toHaveText("Hammasi Nado");
     await expect(page.getByTestId("brand-short-badge")).toHaveText("HN");
     await expect(page.getByTestId("hero-title")).toBeVisible();
@@ -17,11 +24,12 @@ test.describe("NAQSH Atelier — Full E2E Suite", () => {
     await page.waitForTimeout(450);
 
     await page.screenshot({
-      path: "test-results/storefront-hero.png",
-      fullPage: false,
+      path: "test-results/storefront-monochrome-full.png",
+      fullPage: true,
     });
 
-    // Add item to cart and verify counter & total in сум
+    // Hover card and add item to cart, verify counter & total in сум
+    await page.getByTestId("product-card-HN-2601").hover();
     await page.getByTestId("quick-add-HN-2601").click();
     await expect(page.getByTestId("cart-count")).toHaveText("1");
     await expect(page.getByTestId("cart-total")).toContainText("сум");
