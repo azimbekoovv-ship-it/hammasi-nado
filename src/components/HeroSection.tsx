@@ -73,7 +73,7 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
         <div className="relative z-30 max-w-[420px]">
           <p
             data-hero-reveal
-            className="text-[11px] font-medium uppercase leading-[1.6] tracking-[0.22em] text-[#0a0a0a]/75"
+            className="text-[11px] font-semibold uppercase leading-[1.6] tracking-[0.22em] text-[#6b1d2a]"
           >
             ТАШКЕНТ /
             <br />
@@ -122,7 +122,7 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
           <div data-hero-reveal className="flex flex-wrap items-center gap-6">
             <a
               href="#catalog"
-              className="inline-flex h-11 items-center justify-center bg-[#0a0a0a] px-7 text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#6b1d2a] active:scale-[0.98]"
+              className="inline-flex h-11 items-center justify-center bg-[#6b1d2a] px-7 text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#4a121c] active:scale-[0.98]"
             >
               {content.hero_cta_primary}
             </a>
@@ -130,7 +130,7 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
             <button
               type="button"
               onClick={onAskSize}
-              className="border-b border-[#0a0a0a] pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0a0a0a] transition-colors duration-150 hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
+              className="border-b border-[#6b1d2a] pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6b1d2a] transition-opacity duration-150 hover:opacity-75"
             >
               {content.hero_cta_secondary}
             </button>

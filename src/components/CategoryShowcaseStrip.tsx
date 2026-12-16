@@ -74,7 +74,7 @@ export function CategoryShowcaseStrip({
     <section
       ref={stripRef}
       aria-label="Категории коллекции"
-      className="bg-[#0a0a0a] text-white"
+      className="border-t-2 border-[#6b1d2a] bg-[#0a0a0a] text-white"
     >
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-5 py-9 md:grid-cols-3 lg:gap-8 lg:px-10 lg:py-11">
         {SHOWCASE_CATEGORIES.map((item) => (
@@ -98,10 +98,10 @@ export function CategoryShowcaseStrip({
               <span className="font-display text-[14px] font-bold uppercase tracking-[0.12em] text-white sm:text-[15px]">
                 {item.title}
               </span>
-              <span className="mt-3 inline-flex items-center gap-1.5 border-b border-white/45 pb-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-white/80 transition-colors duration-150 group-hover:border-[#b84256] group-hover:text-white">
+              <span className="mt-3 inline-flex items-center gap-1.5 border-b border-[#9e3346] pb-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-white/85 transition-colors duration-150 group-hover:border-[#d96b7d] group-hover:text-white">
                 <span>Смотреть</span>
                 <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                  className="h-3.5 w-3.5 text-[#c95468] transition-transform duration-200 group-hover:translate-x-0.5"
                   strokeWidth={1.5}
                 />
               </span>

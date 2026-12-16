@@ -94,7 +94,7 @@ export function CatalogSection({
                 onSelectCategory("Все");
                 setQuery("");
               }}
-              className="shrink-0 border-b border-[#0a0a0a] pb-0.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0a0a0a] transition-opacity duration-150 hover:opacity-65"
+              className="shrink-0 border-b border-[#6b1d2a] pb-0.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6b1d2a] transition-opacity duration-150 hover:opacity-75"
             >
               Смотреть все
             </button>
@@ -193,7 +193,7 @@ export function CatalogSection({
                       </button>
 
                       {/* Crisp Quick-Add Bar on Hover / Always Accessible */}
-                      <div className="absolute inset-x-0 bottom-0 translate-y-full bg-[#0a0a0a]/95 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 focus-within:translate-y-0">
+                      <div className="absolute inset-x-0 bottom-0 translate-y-full bg-[#6b1d2a]/95 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 focus-within:translate-y-0">
                         <button
                           type="button"
                           disabled={!product.inStock}
@@ -204,7 +204,7 @@ export function CatalogSection({
                             )
                           }
                           data-testid={`quick-add-${product.sku}`}
-                          className="flex h-10 w-full items-center justify-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-150 hover:bg-[#6b1d2a] disabled:opacity-45"
+                          className="flex h-10 w-full items-center justify-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-150 hover:bg-[#4a121c] disabled:opacity-45"
                         >
                           {product.inStock ? "В корзину" : "Нет в наличии"}
                         </button>
@@ -217,19 +217,19 @@ export function CatalogSection({
                         <button
                           type="button"
                           onClick={() => onSelectProduct(product)}
-                          className="block text-left font-display text-[12px] font-bold uppercase leading-[1.35] tracking-[0.04em] text-[#0a0a0a] transition-opacity duration-150 hover:opacity-65"
+                          className="block text-left font-display text-[12px] font-bold uppercase leading-[1.35] tracking-[0.04em] text-[#0a0a0a] transition-colors duration-150 hover:text-[#6b1d2a]"
                         >
                           {product.name}
                         </button>
                         <p
                           data-testid={`product-price-${product.sku}`}
-                          className="mt-1 font-mono text-[13px] font-normal tabular-nums text-[#404040]"
+                          className="mt-1 font-mono text-[13px] font-medium tabular-nums text-[#404040]"
                         >
                           {formatUzs(product.priceUzs)}
                         </p>
                       </div>
 
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#6e6e6e]">
+                      <span className="shrink-0 font-mono text-[11px] font-medium tabular-nums text-[#6b1d2a]">
                         {product.sku}
                       </span>
                     </div>

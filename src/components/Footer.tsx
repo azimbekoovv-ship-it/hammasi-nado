@@ -7,7 +7,7 @@ interface FooterProps {
 
 export function Footer({ content }: FooterProps) {
   return (
-    <footer className="bg-[#0a0a0a] text-white">
+    <footer className="border-t-2 border-[#6b1d2a] bg-[#0a0a0a] text-white">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between lg:px-10">
         <div>
           <p className="flex items-center gap-2.5 text-white">

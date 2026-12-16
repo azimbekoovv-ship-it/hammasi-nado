@@ -304,7 +304,7 @@ export function CartDrawer({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-[8px] bg-[var(--ink-primary)] px-4 text-[14px] font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-indigo)] disabled:opacity-50"
+                      className="mt-2 inline-flex h-11 w-full items-center justify-center bg-[#6b1d2a] px-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-150 hover:bg-[#4a121c] disabled:opacity-50"
                     >
                       {submitting ? "Отправка заказа..." : "Оформить заказ"}
                     </button>

@@ -37,11 +37,11 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40">
-      {/* Top Obsidian Announcement Bar */}
-      <div className="flex h-8 items-center justify-center bg-[#0a0a0a] px-4 text-center">
+      {/* Top Deep Oxblood Announcement Bar */}
+      <div className="flex h-8 items-center justify-center bg-[#6b1d2a] px-4 text-center">
         <a
           href="#catalog"
-          className="text-[11px] font-medium uppercase tracking-[0.2em] text-white/90 transition-colors duration-150 hover:text-white"
+          className="text-[11px] font-medium uppercase tracking-[0.2em] text-white/95 transition-opacity duration-150 hover:opacity-80"
         >
           {seasonLabel} — Смотреть коллекцию
         </a>

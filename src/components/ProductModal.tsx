@@ -134,7 +134,7 @@ export function ProductModal({
                   type="button"
                   disabled={!product.inStock}
                   onClick={handleAdd}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--ink-primary)] px-5 text-[14px] font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-indigo)] active:scale-[0.98] disabled:opacity-45"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 bg-[#6b1d2a] px-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-150 hover:bg-[#4a121c] active:scale-[0.98] disabled:opacity-45"
                 >
                   {justAdded ? (
                     <>

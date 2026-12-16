@@ -80,7 +80,7 @@ export function LookbookSection({ content, onAskSize }: LookbookSectionProps) {
           <div className="mt-7">
             <a
               href="#catalog"
-              className="inline-flex h-11 items-center justify-center bg-[#0a0a0a] px-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#6b1d2a] active:scale-[0.98]"
+              className="inline-flex h-11 items-center justify-center bg-[#6b1d2a] px-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#4a121c] active:scale-[0.98]"
             >
               Смотреть подборку
             </a>
@@ -113,7 +113,7 @@ export function LookbookSection({ content, onAskSize }: LookbookSectionProps) {
             const inner = (
               <div className="flex h-16 items-center justify-center gap-2.5 px-4 text-[#0a0a0a]">
                 <Icon
-                  className="h-[18px] w-[18px] shrink-0 text-[#0a0a0a]/75"
+                  className="h-[18px] w-[18px] shrink-0 text-[#6b1d2a]"
                   strokeWidth={1.5}
                 />
                 <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">

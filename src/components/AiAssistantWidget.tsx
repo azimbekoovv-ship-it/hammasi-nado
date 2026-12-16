@@ -276,7 +276,7 @@ export function AiAssistantWidget({
         onClick={() => setOpen((prev) => !prev)}
         data-testid="ai-assistant-toggle"
         aria-expanded={open}
-        className="inline-flex h-12 items-center gap-2.5 border border-white/15 bg-[#0a0a0a] px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-colors duration-150 hover:bg-[#6b1d2a] active:scale-[0.98]"
+        className="inline-flex h-12 items-center gap-2.5 border border-[#4a121c] bg-[#6b1d2a] px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_8px_24px_rgba(107,29,42,0.28)] transition-colors duration-150 hover:bg-[#4a121c] active:scale-[0.98]"
       >
         <MessageSquare className="h-4 w-4 text-white/90" strokeWidth={1.5} />
         <span>{open ? "Скрыть чат" : "Консультант"}</span>

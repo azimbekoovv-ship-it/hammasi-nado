@@ -83,7 +83,7 @@ export function FeedbackSection({
     >
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-10 px-5 lg:grid-cols-12 lg:px-10">
         <div className="lg:col-span-5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6e6e6e]">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#6b1d2a]">
             Ташкент · Шоурум
           </p>
           <h2 className="mt-2 font-display text-[26px] font-extrabold uppercase leading-[1.1] tracking-[0.02em] text-[#0a0a0a] sm:text-[34px]">
@@ -96,7 +96,7 @@ export function FeedbackSection({
           <dl className="mt-8 space-y-4 border-t border-black/10 pt-6">
             <div className="flex items-start gap-3">
               <MapPin
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#0a0a0a]/65"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#6b1d2a]"
                 strokeWidth={1.5}
               />
               <div>
@@ -114,7 +114,7 @@ export function FeedbackSection({
 
             <div className="flex items-start gap-3">
               <Phone
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#0a0a0a]/65"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#6b1d2a]"
                 strokeWidth={1.5}
               />
               <div>
@@ -132,7 +132,7 @@ export function FeedbackSection({
 
             <div className="flex items-start gap-3">
               <Clock
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#0a0a0a]/65"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#6b1d2a]"
                 strokeWidth={1.5}
               />
               <div>
@@ -147,7 +147,7 @@ export function FeedbackSection({
 
             <div className="flex items-start gap-3">
               <Send
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#0a0a0a]/65"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#6b1d2a]"
                 strokeWidth={1.5}
               />
               <div>
@@ -158,7 +158,7 @@ export function FeedbackSection({
                   <span className="font-mono">{content.telegram_handle}</span>
                   <Link
                     href="/tma"
-                    className="border-b border-[#0a0a0a] pb-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0a0a0a] hover:opacity-65"
+                    className="border-b border-[#6b1d2a] pb-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6b1d2a] hover:opacity-75"
                   >
                     Открыть Mini App
                   </Link>
@@ -269,7 +269,7 @@ export function FeedbackSection({
                 type="submit"
                 disabled={submitting}
                 data-testid="feedback-submit"
-                className="inline-flex h-11 shrink-0 items-center justify-center bg-[#0a0a0a] px-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#6b1d2a] active:scale-[0.98] disabled:opacity-50"
+                className="inline-flex h-11 shrink-0 items-center justify-center bg-[#6b1d2a] px-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#4a121c] active:scale-[0.98] disabled:opacity-50"
               >
                 {submitting ? "Отправка..." : "Отправить обращение"}
               </button>
