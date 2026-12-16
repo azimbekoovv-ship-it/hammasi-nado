@@ -65,12 +65,13 @@ export function BrandIntroSplash({ brandName }: BrandIntroSplashProps) {
 
   const handleDecodeComplete = useCallback(() => {
     setPhase((prev) => (prev === "scrambling" ? "holding" : prev));
-    // Hold clearly so the visitor reads "Hammasi Nado", then zoom-in & reveal the site underneath
+    // Short 950ms hold with subtle continuous drift before zooming into the storefront
     holdTimerRef.current = setTimeout(() => {
       startZoomExit();
-    }, 1800);
+    }, 950);
   }, [startZoomExit]);
 
+  const isHolding = phase === "holding";
   const isExiting = phase === "exiting";
 
   return (
@@ -82,7 +83,7 @@ export function BrandIntroSplash({ brandName }: BrandIntroSplashProps) {
           animate={{ opacity: isExiting ? 0 : 1 }}
           exit={{ opacity: 0 }}
           transition={{
-            duration: isExiting ? 0.72 : 0.25,
+            duration: isExiting ? 0.68 : 0.25,
             ease: [0.22, 1, 0.36, 1],
           }}
           onClick={startZoomExit}
@@ -98,12 +99,14 @@ export function BrandIntroSplash({ brandName }: BrandIntroSplashProps) {
             initial={{ opacity: 0, scale: 0.96, y: 6 }}
             animate={
               isExiting
-                ? { opacity: 0, scale: 1.6, y: 0 }
-                : { opacity: 1, scale: 1, y: 0 }
+                ? { opacity: 0, scale: 1.65, y: 0 }
+                : isHolding
+                  ? { opacity: 1, scale: 1.07, y: 0 }
+                  : { opacity: 1, scale: 1, y: 0 }
             }
             transition={{
-              duration: isExiting ? 0.72 : 0.36,
-              ease: [0.22, 1, 0.36, 1],
+              duration: isExiting ? 0.68 : isHolding ? 0.95 : 0.34,
+              ease: isHolding ? "linear" : [0.22, 1, 0.36, 1],
             }}
             className="will-change-transform px-3 text-center font-brand text-[46px] font-normal italic leading-[1.15] tracking-[0.01em] sm:text-[72px] lg:text-[92px]"
           >
