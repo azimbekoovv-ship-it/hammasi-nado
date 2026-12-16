@@ -201,6 +201,7 @@ function FittingRoomInner({
   );
 
   const [selectedSize, setSelectedSize] = useState<string>("M");
+  const [mannequinView, setMannequinView] = useState<"front" | "back">("front");
   const [aiLoading, setAiLoading] = useState<boolean>(false);
   const [aiNote, setAiNote] = useState<string | null>(null);
   const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
@@ -508,11 +509,40 @@ function FittingRoomInner({
           </div>
         </aside>
 
-        {/* CENTER STAGE: Minimalist Interactive Dress-Up Doll Model (5 cols) */}
-        <section className="relative flex min-h-[540px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/8 bg-[#e8e8e8] px-4 py-5 lg:col-span-5 lg:min-h-0">
-          {/* Interactive Layered Fashion Doll */}
+        {/* CENTER STAGE: Minimalist Faceless White Boutique Mannequin (5 cols) */}
+        <section className="relative flex min-h-[540px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/8 bg-[#f3f3f5] px-4 py-4 lg:col-span-5 lg:min-h-0">
+          {/* Minimal Front / Back Mannequin Toggle */}
+          <div className="inline-flex rounded-full border border-black/10 bg-white p-0.5 text-[11px] font-medium">
+            <button
+              type="button"
+              onClick={() => setMannequinView("front")}
+              data-testid="mannequin-view-front"
+              className={`rounded-full px-3.5 py-1 transition-colors ${
+                mannequinView === "front"
+                  ? "bg-[#0a0a0a] text-white"
+                  : "text-[#525252] hover:text-[#0a0a0a]"
+              }`}
+            >
+              Спереди
+            </button>
+            <button
+              type="button"
+              onClick={() => setMannequinView("back")}
+              data-testid="mannequin-view-back"
+              className={`rounded-full px-3.5 py-1 transition-colors ${
+                mannequinView === "back"
+                  ? "bg-[#0a0a0a] text-white"
+                  : "text-[#525252] hover:text-[#0a0a0a]"
+              }`}
+            >
+              Сзади
+            </button>
+          </div>
+
+          {/* Interactive Layered Boutique Mannequin */}
           <div className="flex min-h-0 w-full flex-1 items-center justify-center">
             <FashionDollCanvas
+              view={mannequinView}
               top={dollTopSpec}
               topKey={dollTopKey}
               bottom={dollBottomSpec}
