@@ -28,6 +28,7 @@
   --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --font-brand: var(--font-molle), "Molle", Georgia, serif;
 }
 
 * {

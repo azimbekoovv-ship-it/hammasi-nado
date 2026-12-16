@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, JetBrains_Mono, Manrope } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  JetBrains_Mono,
+  Manrope,
+  Molle,
+} from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
@@ -24,6 +29,14 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const molle = Molle({
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  variable: "--font-molle",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Hammasi Nado (HN) — Магазин современной одежды в Ташкенте",
   description:
@@ -44,7 +57,7 @@ export default function RootLayout({
   return (
     <html
       lang="ru"
-      className={`${manrope.variable} ${cormorant.variable} ${jetbrainsMono.variable}`}
+      className={`${manrope.variable} ${cormorant.variable} ${jetbrainsMono.variable} ${molle.variable}`}
     >
       <head>
         <Script

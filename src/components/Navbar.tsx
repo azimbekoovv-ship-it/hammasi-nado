@@ -42,7 +42,12 @@ export function Navbar({
             >
               {brandShortName}
             </span>
-            <span data-testid="brand-full-name">{brandName}</span>
+            <span
+              data-testid="brand-full-name"
+              className="font-brand text-[22px] font-normal italic leading-none tracking-[0.01em]"
+            >
+              {brandName}
+            </span>
           </Link>
 
           <nav className="hidden items-center gap-6 md:flex" aria-label="Основная навигация">

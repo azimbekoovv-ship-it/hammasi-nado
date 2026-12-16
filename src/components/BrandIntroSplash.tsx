@@ -78,8 +78,8 @@ export function BrandIntroSplash({
               {brandShortName}
             </span>
 
-            {/* Center-staggered Scramble Text */}
-            <div className="mt-6 font-mono text-[32px] font-medium leading-[1.1] tracking-[-0.02em] sm:text-[52px] lg:text-[64px]">
+            {/* Center-staggered Scramble Text in Molle */}
+            <div className="mt-6 px-3 font-brand text-[42px] font-normal italic leading-[1.15] tracking-[0.01em] sm:text-[68px] lg:text-[84px]">
               <ScrambleTextCenter
                 text={brandName}
                 startDelayMs={260}

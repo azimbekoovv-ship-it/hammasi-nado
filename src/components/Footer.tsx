@@ -14,7 +14,9 @@ export function Footer({ content }: FooterProps) {
             <span className="inline-flex h-6 items-center justify-center rounded-[4px] bg-[var(--accent-indigo)] px-1.5 font-mono text-[11px] font-medium text-white">
               {content.brand_short_name}
             </span>
-            <span>{content.brand_name}</span>
+            <span className="font-brand text-[20px] font-normal italic leading-none">
+              {content.brand_name}
+            </span>
           </p>
           <p className="mt-1 text-[13px] text-[var(--ink-muted)]">
             {content.address} · <span className="font-mono tabular-nums">{content.phone}</span>
