@@ -103,12 +103,23 @@ export function findBestQaMatch(
       .map((k) => normalizeQuestion(k))
       .filter(Boolean);
 
-    // Direct keyword phrase containment
+    // Direct keyword phrase containment (single generic word won't hijack long product questions)
+    let keywordHitCount = 0;
     let keywordHitScore = 0;
     for (const kw of kwList) {
       if (kw.length >= 3 && normalizedInput.includes(kw)) {
-        keywordHitScore = Math.max(keywordHitScore, kw.includes(" ") ? 0.85 : 0.65);
+        keywordHitCount += 1;
+        if (kw.includes(" ")) {
+          keywordHitScore = Math.max(keywordHitScore, 0.85);
+        } else if (inputTokens.length <= 4) {
+          keywordHitScore = Math.max(keywordHitScore, 0.65);
+        } else {
+          keywordHitScore = Math.max(keywordHitScore, 0.42);
+        }
       }
+    }
+    if (keywordHitCount >= 2) {
+      keywordHitScore = Math.max(keywordHitScore, 0.78);
     }
 
     // Token overlap against question tokens
