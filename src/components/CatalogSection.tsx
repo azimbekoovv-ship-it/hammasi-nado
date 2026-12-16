@@ -112,7 +112,7 @@ export function CatalogSection({
                 onClick={() => onSelectCategory(category)}
                 className={`relative h-8 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors duration-150 ${
                   active
-                    ? "bg-[#0a0a0a] text-white"
+                    ? "bg-[#6b1d2a] text-white"
                     : "bg-[#f5f5f5] text-[#404040] hover:bg-[#e8e8e8] hover:text-[#0a0a0a]"
                 }`}
               >
@@ -184,9 +184,11 @@ export function CatalogSection({
                         className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center text-[#0a0a0a]/75 transition-colors duration-150 hover:text-[#0a0a0a]"
                       >
                         <Heart
-                          className="h-4 w-4"
+                          className={`h-4 w-4 transition-colors duration-150 ${
+                            liked ? "text-[#6b1d2a]" : ""
+                          }`}
                           strokeWidth={1.5}
-                          fill={liked ? "#0a0a0a" : "none"}
+                          fill={liked ? "#6b1d2a" : "none"}
                         />
                       </button>
 
@@ -202,7 +204,7 @@ export function CatalogSection({
                             )
                           }
                           data-testid={`quick-add-${product.sku}`}
-                          className="flex h-10 w-full items-center justify-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-150 hover:bg-[#262626] disabled:opacity-45"
+                          className="flex h-10 w-full items-center justify-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-150 hover:bg-[#6b1d2a] disabled:opacity-45"
                         >
                           {product.inStock ? "В корзину" : "Нет в наличии"}
                         </button>

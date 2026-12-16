@@ -106,7 +106,7 @@ export function Navbar({
             >
               <span
                 data-testid="brand-short-badge"
-                className="sr-only sm:not-sr-only sm:inline-flex sm:h-5 sm:items-center sm:bg-[#0a0a0a] sm:px-1.5 sm:font-mono sm:text-[10px] sm:font-medium sm:tracking-[0.08em] sm:text-white"
+                className="sr-only sm:not-sr-only sm:inline-flex sm:h-5 sm:items-center sm:bg-[#6b1d2a] sm:px-1.5 sm:font-mono sm:text-[10px] sm:font-medium sm:tracking-[0.08em] sm:text-white"
               >
                 {brandShortName}
               </span>
@@ -166,7 +166,9 @@ export function Navbar({
               <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
               <span
                 data-testid="cart-count"
-                className="font-mono text-[12px] font-medium tabular-nums text-[#0a0a0a]"
+                className={`font-mono text-[12px] font-medium tabular-nums ${
+                  cartCount > 0 ? "text-[#6b1d2a]" : "text-[#0a0a0a]"
+                }`}
               >
                 {cartCount}
               </span>

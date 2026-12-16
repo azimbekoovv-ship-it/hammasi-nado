@@ -122,7 +122,7 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
           <div data-hero-reveal className="flex flex-wrap items-center gap-6">
             <a
               href="#catalog"
-              className="inline-flex h-11 items-center justify-center bg-[#0a0a0a] px-7 text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#262626] active:scale-[0.98]"
+              className="inline-flex h-11 items-center justify-center bg-[#0a0a0a] px-7 text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#6b1d2a] active:scale-[0.98]"
             >
               {content.hero_cta_primary}
             </a>
@@ -130,7 +130,7 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
             <button
               type="button"
               onClick={onAskSize}
-              className="border-b border-[#0a0a0a] pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0a0a0a] transition-opacity duration-150 hover:opacity-65"
+              className="border-b border-[#0a0a0a] pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0a0a0a] transition-colors duration-150 hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
             >
               {content.hero_cta_secondary}
             </button>
@@ -139,9 +139,10 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
           <a
             href="#catalog"
             data-hero-reveal
-            className="border-b border-[#0a0a0a]/60 pb-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#0a0a0a]/80 transition-opacity duration-150 hover:opacity-100"
+            className="inline-flex items-center gap-2 border-b border-[#6b1d2a] pb-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#6b1d2a] transition-opacity duration-150 hover:opacity-75"
           >
-            ДРОП 01
+            <span className="h-1.5 w-1.5 rounded-full bg-[#6b1d2a]" />
+            <span>ДРОП 01</span>
           </a>
         </div>
       </div>

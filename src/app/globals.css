@@ -10,8 +10,9 @@
   --ink-primary: #0a0a0a;
   --ink-secondary: #404040;
   --ink-muted: #6e6e6e;
-  --accent-indigo: #0a0a0a;
-  --accent-indigo-hover: #262626;
+  --accent-indigo: #6b1d2a;
+  --accent-indigo-hover: #521520;
+  --accent-oxblood-light: #b84256;
   --hairline: rgba(10, 10, 10, 0.1);
   --hairline-strong: rgba(10, 10, 10, 0.22);
   --semantic-positive: #16a34a;

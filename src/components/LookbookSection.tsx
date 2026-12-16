@@ -80,7 +80,7 @@ export function LookbookSection({ content, onAskSize }: LookbookSectionProps) {
           <div className="mt-7">
             <a
               href="#catalog"
-              className="inline-flex h-11 items-center justify-center bg-[#0a0a0a] px-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#262626] active:scale-[0.98]"
+              className="inline-flex h-11 items-center justify-center bg-[#0a0a0a] px-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#6b1d2a] active:scale-[0.98]"
             >
               Смотреть подборку
             </a>

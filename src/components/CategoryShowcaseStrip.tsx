@@ -98,7 +98,7 @@ export function CategoryShowcaseStrip({
               <span className="font-display text-[14px] font-bold uppercase tracking-[0.12em] text-white sm:text-[15px]">
                 {item.title}
               </span>
-              <span className="mt-3 inline-flex items-center gap-1.5 border-b border-white/50 pb-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-white/80 transition-colors duration-150 group-hover:border-white group-hover:text-white">
+              <span className="mt-3 inline-flex items-center gap-1.5 border-b border-white/45 pb-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-white/80 transition-colors duration-150 group-hover:border-[#b84256] group-hover:text-white">
                 <span>Смотреть</span>
                 <ArrowRight
                   className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"

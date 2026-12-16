@@ -269,7 +269,7 @@ export function FeedbackSection({
                 type="submit"
                 disabled={submitting}
                 data-testid="feedback-submit"
-                className="inline-flex h-11 shrink-0 items-center justify-center bg-[#0a0a0a] px-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#262626] active:scale-[0.98] disabled:opacity-50"
+                className="inline-flex h-11 shrink-0 items-center justify-center bg-[#0a0a0a] px-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-150 hover:bg-[#6b1d2a] active:scale-[0.98] disabled:opacity-50"
               >
                 {submitting ? "Отправка..." : "Отправить обращение"}
               </button>

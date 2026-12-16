@@ -11,7 +11,7 @@ export function Footer({ content }: FooterProps) {
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between lg:px-10">
         <div>
           <p className="flex items-center gap-2.5 text-white">
-            <span className="inline-flex h-6 items-center justify-center border border-white/30 px-1.5 font-mono text-[11px] font-medium text-white">
+            <span className="inline-flex h-6 items-center justify-center bg-[#6b1d2a] px-1.5 font-mono text-[11px] font-medium text-white">
               {content.brand_short_name}
             </span>
             <span className="font-display text-[15px] font-extrabold uppercase tracking-[0.16em]">
