@@ -4,75 +4,108 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ScrambleTextCenter } from "@/components/ScrambleTextCenter";
 
+type SplashPhase = "scrambling" | "holding" | "exiting" | "done";
+
 interface BrandIntroSplashProps {
   brandName: string;
 }
 
 export function BrandIntroSplash({ brandName }: BrandIntroSplashProps) {
-  const [visible, setVisible] = useState(true);
+  const [phase, setPhase] = useState<SplashPhase>("scrambling");
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const dismiss = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (holdTimerRef.current) {
       clearTimeout(holdTimerRef.current);
       holdTimerRef.current = null;
     }
-    setVisible(false);
+    if (exitTimerRef.current) {
+      clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
   }, []);
+
+  const startZoomExit = useCallback(() => {
+    clearTimers();
+    setPhase((prev) => {
+      if (prev === "exiting" || prev === "done") return prev;
+      return "exiting";
+    });
+    exitTimerRef.current = setTimeout(() => {
+      setPhase("done");
+    }, 760);
+  }, [clearTimers]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
     if (prefersReduced) {
-      const t = setTimeout(() => setVisible(false), 0);
+      const t = setTimeout(() => setPhase("done"), 0);
       return () => clearTimeout(t);
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
-        dismiss();
+        startZoomExit();
       }
     };
     window.addEventListener("keydown", onKeyDown);
 
-    // Safety fallback timeout well after scramble (~0.85s) + 2.2s hold
-    const safety = setTimeout(() => setVisible(false), 5500);
+    // Safety fallback well after scramble + hold + zoom exit
+    const safety = setTimeout(() => setPhase("done"), 6200);
 
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       clearTimeout(safety);
-      if (holdTimerRef.current) {
-        clearTimeout(holdTimerRef.current);
-      }
+      clearTimers();
     };
-  }, [dismiss]);
+  }, [clearTimers, startZoomExit]);
 
   const handleDecodeComplete = useCallback(() => {
-    // Hold the fully revealed store name clearly for 2.2 seconds so visitors can read it
+    setPhase((prev) => (prev === "scrambling" ? "holding" : prev));
+    // Hold clearly so the visitor reads "Hammasi Nado", then zoom-in & reveal the site underneath
     holdTimerRef.current = setTimeout(() => {
-      setVisible(false);
-    }, 2200);
-  }, []);
+      startZoomExit();
+    }, 1800);
+  }, [startZoomExit]);
+
+  const isExiting = phase === "exiting";
 
   return (
     <AnimatePresence>
-      {visible && (
+      {phase !== "done" && (
         <motion.div
           data-testid="brand-intro-splash"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, y: -16 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          onClick={dismiss}
+          animate={{ opacity: isExiting ? 0 : 1 }}
+          exit={{ opacity: 0 }}
+          transition={{
+            duration: isExiting ? 0.72 : 0.25,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          onClick={startZoomExit}
           role="status"
           aria-live="polite"
-          className="fixed inset-0 z-[60] flex cursor-pointer items-center justify-center bg-[var(--bg-page)] px-6 select-none"
+          className={`fixed inset-0 z-[60] flex items-center justify-center overflow-hidden bg-[var(--bg-page)] px-6 select-none ${
+            isExiting
+              ? "pointer-events-none backdrop-blur-[2px]"
+              : "cursor-pointer"
+          }`}
         >
           <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="px-3 text-center font-brand text-[46px] font-normal italic leading-[1.15] tracking-[0.01em] sm:text-[72px] lg:text-[92px]"
+            initial={{ opacity: 0, scale: 0.96, y: 6 }}
+            animate={
+              isExiting
+                ? { opacity: 0, scale: 1.6, y: 0 }
+                : { opacity: 1, scale: 1, y: 0 }
+            }
+            transition={{
+              duration: isExiting ? 0.72 : 0.36,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="will-change-transform px-3 text-center font-brand text-[46px] font-normal italic leading-[1.15] tracking-[0.01em] sm:text-[72px] lg:text-[92px]"
           >
             <ScrambleTextCenter
               text={brandName}
