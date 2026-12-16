@@ -103,7 +103,7 @@ export function LookbookSection({ content }: LookbookSectionProps) {
           >
             <img
               src="/images/lookbook-atelier.jpg"
-              alt="Интерьер ташкентского ателье NAQSH с тканями из хлопка, льна и индиго"
+              alt="Интерьер ташкентского шоурума Hammasi Nado с тканями из хлопка, льна и индиго"
               className="aspect-[16/10] w-full object-cover"
               loading="lazy"
             />

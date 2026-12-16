@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 
 interface NavbarProps {
   brandName: string;
+  brandShortName: string;
   cartCount: number;
   onOpenCart: () => void;
   isTelegramMiniApp?: boolean;
@@ -14,6 +15,7 @@ interface NavbarProps {
 
 export function Navbar({
   brandName,
+  brandShortName,
   cartCount,
   onOpenCart,
   isTelegramMiniApp = false,
@@ -32,13 +34,15 @@ export function Navbar({
         <div className="flex items-center gap-8">
           <Link
             href="/"
-            className="flex items-center gap-2 text-[17px] font-medium tracking-[0.08em] text-[var(--ink-primary)] transition-colors duration-150 hover:text-[var(--accent-indigo)]"
+            className="flex items-center gap-2.5 text-[16px] font-medium tracking-[0.02em] text-[var(--ink-primary)] transition-colors duration-150 hover:text-[var(--accent-indigo)]"
           >
             <span
-              className="inline-block h-2 w-2 rounded-full bg-[var(--accent-indigo)]"
-              aria-hidden="true"
-            />
-            <span>{brandName}</span>
+              data-testid="brand-short-badge"
+              className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-[6px] bg-[var(--accent-indigo)] px-1.5 font-mono text-[12px] font-medium tracking-[0.04em] text-white"
+            >
+              {brandShortName}
+            </span>
+            <span data-testid="brand-full-name">{brandName}</span>
           </Link>
 
           <nav className="hidden items-center gap-6 md:flex" aria-label="Основная навигация">

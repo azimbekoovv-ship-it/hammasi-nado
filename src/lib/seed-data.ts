@@ -1,7 +1,8 @@
 import type { Product, QaEntry, SiteContent } from "@/types/store";
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
-  brand_name: "NAQSH",
+  brand_name: "Hammasi Nado",
+  brand_short_name: "HN",
   season_label: "Капсула Ташкент 2026",
   hero_title: "Архитектура ткани для спокойного гардероба",
   hero_subtitle:
@@ -10,13 +11,13 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   hero_cta_secondary: "Подобрать размер",
   about_title: "Материалы, в которых легко дышать",
   about_body:
-    "Каждое изделие NAQSH собирается вручную в Ташкенте из локального длинноволокнистого хлопка, маргиланского шёлка и льна натурального кубового крашения. Мы убираем лишние детали, чтобы оставалась посадка и фактура.",
+    "Каждое изделие Hammasi Nado собирается вручную в Ташкенте из локального длинноволокнистого хлопка, маргиланского шёлка и льна натурального кубового крашения. Мы убираем лишние детали, чтобы оставалась посадка и фактура.",
   phone: "+998 (71) 200-48-19",
   address: "Ташкент, ул. Тараса Шевченко, 24",
   working_hours: "Ежедневно с 10:00 до 20:00",
-  telegram_handle: "@naqsh_atelier_bot",
+  telegram_handle: "@hammasinado_bot",
   ai_welcome:
-    "Здравствуйте. Помогу с выбором размера, расскажу о тканях, доставке по Узбекистану и наличии в шоуруме.",
+    "Здравствуйте. Помогу с выбором размера в Hammasi Nado, расскажу о тканях, доставке по Узбекистану и наличии в шоуруме.",
 };
 
 const NOW = "2026-12-15T10:00:00.000Z";
@@ -24,7 +25,7 @@ const NOW = "2026-12-15T10:00:00.000Z";
 export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 1,
-    sku: "NQ-2601",
+    sku: "HN-2601",
     name: "Тренч из льняного полотна индиго",
     category: "Верхняя одежда",
     priceUzs: 1890000,
@@ -40,7 +41,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   },
   {
     id: 2,
-    sku: "NQ-2602",
+    sku: "HN-2602",
     name: "Структурная рубашка из небелёного хлопка",
     category: "Рубашки",
     priceUzs: 740000,
@@ -56,7 +57,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   },
   {
     id: 3,
-    sku: "NQ-2603",
+    sku: "HN-2603",
     name: "Шёлковое платье миди графит",
     category: "Платья",
     priceUzs: 1650000,
@@ -72,7 +73,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   },
   {
     id: 4,
-    sku: "NQ-2604",
+    sku: "HN-2604",
     name: "Широкие брюки со складками из лёгкой шерсти",
     category: "Брюки",
     priceUzs: 980000,
@@ -88,7 +89,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   },
   {
     id: 5,
-    sku: "NQ-2605",
+    sku: "HN-2605",
     name: "Стёганый чапан-жакет без воротника",
     category: "Верхняя одежда",
     priceUzs: 2150000,
@@ -104,7 +105,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   },
   {
     id: 6,
-    sku: "NQ-2606",
+    sku: "HN-2606",
     name: "Тонкое трикотажное поло цвета ореха",
     category: "Трикотаж",
     priceUzs: 860000,
@@ -152,7 +153,7 @@ export const DEFAULT_QA_ENTRIES: QaEntry[] = [
     question: "Где находится ваш шоурум и как к вам добраться?",
     normalizedQuestion: "где находится ваш шоурум и как к вам добраться",
     answer:
-      "Шоурум NAQSH расположен по адресу: Ташкент, ул. Тараса Шевченко, 24 (ориентир — рядом с метро Минг Урик). Работаем ежедневно с 10:00 до 20:00. Телефон для записи на примерку: +998 (71) 200-48-19.",
+      "Шоурум Hammasi Nado (HN) расположен по адресу: Ташкент, ул. Тараса Шевченко, 24 (ориентир — рядом с метро Минг Урик). Работаем ежедневно с 10:00 до 20:00. Телефон для записи на примерку: +998 (71) 200-48-19.",
     keywords: "адрес,шоурум,магазин,ташкент,график,часы работы,примерка,метро",
     source: "admin",
     isApproved: true,

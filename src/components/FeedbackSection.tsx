@@ -223,7 +223,7 @@ export function FeedbackSection({
                 rows={4}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Подскажите, есть ли тренч NQ-2601 в размере M для примерки сегодня вечером"
+                placeholder="Подскажите, есть ли тренч HN-2601 в размере M для примерки сегодня вечером"
                 className="mt-1.5 w-full rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-page)] p-3 text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
               />
             </div>

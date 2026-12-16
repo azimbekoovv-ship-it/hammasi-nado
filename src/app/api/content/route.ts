@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 const contentPatchSchema = z.object({
   brand_name: z.string().min(1).max(60).optional(),
+  brand_short_name: z.string().min(1).max(16).optional(),
   season_label: z.string().min(1).max(120).optional(),
   hero_title: z.string().min(2).max(200).optional(),
   hero_subtitle: z.string().min(2).max(500).optional(),

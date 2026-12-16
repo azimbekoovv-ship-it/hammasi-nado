@@ -29,7 +29,7 @@ export async function sendTelegramFeedbackNotification(payload: {
   const channelLabel =
     payload.channel === "telegram_mini_app"
       ? "Telegram Mini App"
-      : "Сайт NAQSH";
+      : "Сайт Hammasi Nado (HN)";
 
   const text = [
     `Новое обращение #${payload.id} (${channelLabel})`,
@@ -170,12 +170,12 @@ export async function sendTelegramMiniAppButton(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       chat_id: chatId,
-      text: "Добро пожаловать в NAQSH Atelier (Ташкент). Откройте каталог одежды, подберите размер с ИИ-консультантом или оставьте обращение прямо в Telegram.",
+      text: "Добро пожаловать в Hammasi Nado (HN) — магазин современной одежды в Ташкенте. Откройте каталог, подберите размер с ИИ-консультантом или оставьте обращение прямо в Telegram.",
       reply_markup: {
         inline_keyboard: [
           [
             {
-              text: "Открыть магазин NAQSH",
+              text: "Открыть магазин Hammasi Nado",
               web_app: { url: tmaUrl },
             },
           ],

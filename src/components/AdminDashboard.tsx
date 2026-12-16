@@ -336,9 +336,11 @@ export function AdminDashboard({
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] px-6">
         <div className="w-full max-w-[400px] rounded-[16px] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] p-8">
-          <div className="flex items-center gap-2 text-[16px] font-medium tracking-[0.06em] text-[var(--ink-primary)]">
-            <span className="h-2 w-2 rounded-full bg-[var(--accent-indigo)]" />
-            <span>NAQSH Админ</span>
+          <div className="flex items-center gap-2 text-[16px] font-medium text-[var(--ink-primary)]">
+            <span className="inline-flex h-6 items-center justify-center rounded-[5px] bg-[var(--accent-indigo)] px-1.5 font-mono text-[11px] font-medium text-white">
+              HN
+            </span>
+            <span>Hammasi Nado Админ</span>
           </div>
           <p className="mt-2 text-[14px] text-[var(--ink-secondary)]">
             Вход в управление витриной, базой знаний ассистента и заявками
@@ -415,9 +417,11 @@ export function AdminDashboard({
       {/* Sidebar 256px */}
       <aside className="border-b border-[var(--hairline)] bg-[var(--bg-surface)] lg:flex lg:w-[256px] lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex h-16 items-center justify-between border-b border-[var(--hairline)] px-5">
-          <div className="flex items-center gap-2 text-[15px] font-medium tracking-[0.06em] text-[var(--ink-primary)]">
-            <span className="h-2 w-2 rounded-full bg-[var(--accent-indigo)]" />
-            <span>NAQSH Админ</span>
+          <div className="flex items-center gap-2 text-[15px] font-medium text-[var(--ink-primary)]">
+            <span className="inline-flex h-6 items-center justify-center rounded-[5px] bg-[var(--accent-indigo)] px-1.5 font-mono text-[11px] font-medium text-white">
+              {content?.brand_short_name || "HN"}
+            </span>
+            <span>{content?.brand_name || "Hammasi Nado"}</span>
           </div>
           <span className="font-mono text-[11px] text-[var(--ink-muted)]">
             {storageMode === "neon" ? "Neon DB" : "Local"}
@@ -547,7 +551,7 @@ export function AdminDashboard({
                 <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
                   <div>
                     <label className="block text-[13px] font-medium text-[var(--ink-primary)]">
-                      Название бренда
+                      Название магазина
                     </label>
                     <input
                       type="text"
@@ -556,6 +560,23 @@ export function AdminDashboard({
                         setContent({ ...content, brand_name: e.target.value })
                       }
                       className="mt-1.5 h-10 w-full rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-page)] px-3 text-[14px]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[13px] font-medium text-[var(--ink-primary)]">
+                      Сокращённое название
+                    </label>
+                    <input
+                      type="text"
+                      value={content.brand_short_name}
+                      onChange={(e) =>
+                        setContent({
+                          ...content,
+                          brand_short_name: e.target.value,
+                        })
+                      }
+                      className="mt-1.5 h-10 w-full rounded-[8px] border border-[var(--hairline-strong)] bg-[var(--bg-page)] px-3 font-mono text-[14px]"
                     />
                   </div>
 
@@ -691,7 +712,7 @@ export function AdminDashboard({
                   <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
                     <input
                       type="text"
-                      placeholder="Артикул (NQ-2607)"
+                      placeholder="Артикул (HN-2607)"
                       value={newProduct.sku}
                       onChange={(e) =>
                         setNewProduct({ ...newProduct, sku: e.target.value })

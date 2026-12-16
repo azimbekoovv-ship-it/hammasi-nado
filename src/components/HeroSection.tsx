@@ -55,7 +55,7 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
           <img
             data-hero-image
             src="/images/hero-editorial.jpg"
-            alt="Модель в льняном тренче натурального оттенка индиго от ателье NAQSH"
+            alt="Модель в льняном тренче натурального оттенка индиго от Hammasi Nado"
             className="h-full w-full object-cover object-[76%_20%] sm:object-[72%_20%] lg:object-right"
           />
           {/* Subtle limestone wash on mobile & bottom seam blend into page color */}

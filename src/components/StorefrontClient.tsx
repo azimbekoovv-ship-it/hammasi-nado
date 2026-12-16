@@ -89,6 +89,7 @@ export function StorefrontClient({
     <div className="min-h-screen bg-[var(--bg-page)]">
       <Navbar
         brandName={initialContent.brand_name}
+        brandShortName={initialContent.brand_short_name}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         isTelegramMiniApp={isTelegramMiniApp}
@@ -99,7 +100,7 @@ export function StorefrontClient({
           content={initialContent}
           onAskSize={() =>
             openAssistantWith(
-              "Помогите подобрать размер одежды NAQSH по моим параметрам"
+              `Помогите подобрать размер одежды ${initialContent.brand_name} по моим параметрам`
             )
           }
         />
@@ -143,6 +144,8 @@ export function StorefrontClient({
       />
 
       <AiAssistantWidget
+        brandName={initialContent.brand_name}
+        brandShortName={initialContent.brand_short_name}
         welcomeMessage={initialContent.ai_welcome}
         externalPrompt={assistantPrompt}
       />

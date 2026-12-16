@@ -12,6 +12,8 @@ interface ChatTurn {
 }
 
 interface AiAssistantWidgetProps {
+  brandName?: string;
+  brandShortName?: string;
   welcomeMessage: string;
   externalPrompt?: { text: string; nonce: number } | null;
 }
@@ -23,6 +25,8 @@ const QUICK_QUESTIONS = [
 ];
 
 export function AiAssistantWidget({
+  brandName = "Hammasi Nado",
+  brandShortName = "HN",
   welcomeMessage,
   externalPrompt,
 }: AiAssistantWidgetProps) {
@@ -155,16 +159,18 @@ export function AiAssistantWidget({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             data-testid="ai-assistant-panel"
-            aria-label="Консультант NAQSH"
+            aria-label={`Консультант ${brandName}`}
             className="mb-3 flex h-[520px] max-h-[calc(100vh-110px)] w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-[16px] border border-[var(--hairline-strong)] bg-[var(--bg-surface)] shadow-[0_8px_24px_rgba(0,0,0,0.08)] sm:w-[396px]"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[var(--hairline)] bg-[var(--bg-page)] px-4 py-3.5">
               <div className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-[var(--accent-indigo)]" />
+                <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-[6px] bg-[var(--accent-indigo)] px-1.5 font-mono text-[11px] font-medium text-white">
+                  {brandShortName}
+                </span>
                 <div>
                   <p className="text-[14px] font-medium text-[var(--ink-primary)]">
-                    Консультант NAQSH
+                    Консультант {brandName}
                   </p>
                   <p className="text-[12px] text-[var(--ink-muted)]">
                     База знаний и ИИ-стилист

@@ -1,11 +1,11 @@
 ﻿param(
-  [string]$ProjectName = "naqsh-atelier",
+  [string]$ProjectName = "hammasi-nado",
   [string]$Region = "aws-eu-central-1"
 )
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "=== NAQSH Atelier — Настройка Neon PostgreSQL через CLI (neonctl) ==="
+Write-Host "=== Hammasi Nado (HN) — Настройка Neon PostgreSQL через CLI (neonctl) ==="
 
 # 1. Проверяем авторизацию Neon CLI (или NEON_API_KEY)
 if (-not $env:NEON_API_KEY) {

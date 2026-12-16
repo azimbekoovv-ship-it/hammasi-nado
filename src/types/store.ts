@@ -16,6 +16,7 @@ export interface Product {
 
 export interface SiteContent {
   brand_name: string;
+  brand_short_name: string;
   season_label: string;
   hero_title: string;
   hero_subtitle: string;
