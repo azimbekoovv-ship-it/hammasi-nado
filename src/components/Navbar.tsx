@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Search, Send, ShoppingBag, User, X } from "lucide-react";
+import { Menu, Search, Send, ShoppingBag, Sparkles, User, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 interface NavbarProps {
@@ -11,6 +11,7 @@ interface NavbarProps {
   seasonLabel: string;
   cartCount: number;
   onOpenCart: () => void;
+  onOpenFittingRoom?: () => void;
   onSelectCategory?: (category: string) => void;
   onFocusSearch?: () => void;
   isTelegramMiniApp?: boolean;
@@ -22,6 +23,7 @@ export function Navbar({
   seasonLabel,
   cartCount,
   onOpenCart,
+  onOpenFittingRoom,
   onSelectCategory,
   onFocusSearch,
   isTelegramMiniApp = false,
@@ -83,6 +85,17 @@ export function Navbar({
               >
                 Верхняя одежда
               </button>
+              {onOpenFittingRoom && (
+                <button
+                  type="button"
+                  onClick={onOpenFittingRoom}
+                  data-testid="nav-fitting-room-btn"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6b1d2a] transition-opacity duration-150 hover:opacity-75"
+                >
+                  <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>Примерочная</span>
+                </button>
+              )}
               <a
                 href="#atelier"
                 className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
@@ -202,6 +215,19 @@ export function Navbar({
               >
                 Верхняя одежда
               </button>
+              {onOpenFittingRoom && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenFittingRoom();
+                  }}
+                  className="inline-flex items-center gap-2 py-1.5 text-left text-[12px] font-semibold uppercase tracking-[0.16em] text-[#e3a3ad]"
+                >
+                  <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>Примерочная и образы</span>
+                </button>
+              )}
               <a
                 href="#atelier"
                 onClick={() => setMobileOpen(false)}

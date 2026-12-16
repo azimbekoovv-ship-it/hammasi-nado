@@ -7,6 +7,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { CatalogSection } from "@/components/CatalogSection";
 import { CategoryShowcaseStrip } from "@/components/CategoryShowcaseStrip";
 import { FeedbackSection } from "@/components/FeedbackSection";
+import { FittingRoomStudio } from "@/components/FittingRoomStudio";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
 import { LookbookSection } from "@/components/LookbookSection";
@@ -31,6 +32,10 @@ export function StorefrontClient({
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("Все");
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [fittingRoomOpen, setFittingRoomOpen] = useState(false);
+  const [fittingRoomProduct, setFittingRoomProduct] = useState<Product | null>(
+    null
+  );
   const [assistantPrompt, setAssistantPrompt] = useState<{
     text: string;
     nonce: number;
@@ -80,6 +85,22 @@ export function StorefrontClient({
     setCart([]);
   }, []);
 
+  const handleOpenFittingRoom = useCallback((product: Product | null = null) => {
+    setFittingRoomProduct(product);
+    setFittingRoomOpen(true);
+  }, []);
+
+  const handleAddLookToCart = useCallback(
+    (items: Array<{ product: Product; size: string }>) => {
+      items.forEach(({ product, size }) => {
+        handleAddToCart(product, size);
+      });
+      setFittingRoomOpen(false);
+      setCartOpen(true);
+    },
+    [handleAddToCart]
+  );
+
   const openAssistantWith = useCallback((text: string) => {
     setAssistantPrompt((prev) => ({
       text,
@@ -99,6 +120,7 @@ export function StorefrontClient({
         seasonLabel={initialContent.season_label}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
+        onOpenFittingRoom={() => handleOpenFittingRoom(null)}
         onSelectCategory={setSelectedCategory}
         onFocusSearch={() => {
           setTimeout(() => searchInputRef.current?.focus(), 350);
@@ -133,6 +155,7 @@ export function StorefrontClient({
           onSelectCategory={setSelectedCategory}
           searchInputRef={searchInputRef}
           onSelectProduct={setActiveProduct}
+          onTryInFittingRoom={(product) => handleOpenFittingRoom(product)}
           onQuickAdd={(product, size) => {
             handleAddToCart(product, size);
             setCartOpen(true);
@@ -153,6 +176,18 @@ export function StorefrontClient({
         onClose={() => setActiveProduct(null)}
         onAddToCart={handleAddToCart}
         onAskAssistant={openAssistantWith}
+        onTryInFittingRoom={(product) => handleOpenFittingRoom(product)}
+      />
+
+      <FittingRoomStudio
+        open={fittingRoomOpen}
+        initialProduct={fittingRoomProduct}
+        brandName={initialContent.brand_name}
+        brandShortName={initialContent.brand_short_name}
+        products={initialProducts}
+        onClose={() => setFittingRoomOpen(false)}
+        onAddLookToCart={handleAddLookToCart}
+        onSelectProductDetail={(product) => setActiveProduct(product)}
       />
 
       <CartDrawer

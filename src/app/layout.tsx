@@ -57,6 +57,7 @@ export default function RootLayout({
   return (
     <html
       lang="ru"
+      suppressHydrationWarning
       className={`${manrope.variable} ${montserrat.variable} ${jetbrainsMono.variable} ${molle.variable}`}
     >
       <head>

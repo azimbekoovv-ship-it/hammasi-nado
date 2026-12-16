@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, MessageSquare, X } from "lucide-react";
+import { Check, MessageSquare, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { formatUzs } from "@/lib/format";
 import type { Product } from "@/types/store";
@@ -11,6 +11,7 @@ interface ProductModalProps {
   onClose: () => void;
   onAddToCart: (product: Product, size: string) => void;
   onAskAssistant: (prefill: string) => void;
+  onTryInFittingRoom?: (product: Product) => void;
 }
 
 export function ProductModal({
@@ -18,6 +19,7 @@ export function ProductModal({
   onClose,
   onAddToCart,
   onAskAssistant,
+  onTryInFittingRoom,
 }: ProductModalProps) {
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [justAdded, setJustAdded] = useState(false);
@@ -145,6 +147,20 @@ export function ProductModal({
                     <span>Добавить в корзину — {formatUzs(product.priceUzs)}</span>
                   )}
                 </button>
+
+                {onTryInFittingRoom && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onTryInFittingRoom(product);
+                    }}
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] border border-[#6b1d2a]/35 bg-[#faf7f8] px-4 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6b1d2a] transition-colors duration-150 hover:bg-[#6b1d2a] hover:text-white"
+                  >
+                    <Sparkles className="h-4 w-4" strokeWidth={1.5} />
+                    <span>Смотреть в образах (Примерочная)</span>
+                  </button>
+                )}
 
                 <button
                   type="button"

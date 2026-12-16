@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Heart, Search } from "lucide-react";
+import { Heart, Search, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { formatUzs } from "@/lib/format";
 import { PRODUCT_CATEGORIES } from "@/lib/seed-data";
@@ -13,6 +13,7 @@ interface CatalogSectionProps {
   onSelectCategory: (category: string) => void;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
   onSelectProduct: (product: Product) => void;
+  onTryInFittingRoom?: (product: Product) => void;
   onQuickAdd: (product: Product, size: string) => void;
 }
 
@@ -22,6 +23,7 @@ export function CatalogSection({
   onSelectCategory,
   searchInputRef,
   onSelectProduct,
+  onTryInFittingRoom,
   onQuickAdd,
 }: CatalogSectionProps) {
   const [query, setQuery] = useState("");
@@ -192,8 +194,19 @@ export function CatalogSection({
                         />
                       </button>
 
-                      {/* Crisp Quick-Add Bar on Hover / Always Accessible */}
-                      <div className="absolute inset-x-0 bottom-0 translate-y-full bg-[#6b1d2a]/95 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 focus-within:translate-y-0">
+                      {/* Crisp Quick-Add + Look Studio Bar on Hover */}
+                      <div className="absolute inset-x-0 bottom-0 grid translate-y-full grid-cols-2 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 focus-within:translate-y-0">
+                        {onTryInFittingRoom && (
+                          <button
+                            type="button"
+                            onClick={() => onTryInFittingRoom(product)}
+                            data-testid={`try-look-${product.sku}`}
+                            className="flex h-10 w-full items-center justify-center gap-1.5 bg-[#0a0a0a]/95 px-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-white transition-colors duration-150 hover:bg-[#1f1f1f]"
+                          >
+                            <Sparkles className="h-3 w-3" strokeWidth={1.6} />
+                            <span>В образах</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           disabled={!product.inStock}
@@ -204,7 +217,9 @@ export function CatalogSection({
                             )
                           }
                           data-testid={`quick-add-${product.sku}`}
-                          className="flex h-10 w-full items-center justify-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-150 hover:bg-[#4a121c] disabled:opacity-45"
+                          className={`flex h-10 w-full items-center justify-center bg-[#6b1d2a]/95 px-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-white transition-colors duration-150 hover:bg-[#4a121c] disabled:opacity-45 ${
+                            onTryInFittingRoom ? "" : "col-span-2"
+                          }`}
                         >
                           {product.inStock ? "В корзину" : "Нет в наличии"}
                         </button>
@@ -234,20 +249,32 @@ export function CatalogSection({
                       </span>
                     </div>
 
-                    {/* Mobile / Touch Quick Add Link */}
-                    <button
-                      type="button"
-                      disabled={!product.inStock}
-                      onClick={() =>
-                        onQuickAdd(
-                          product,
-                          product.sizes[1] ?? product.sizes[0] ?? "M"
-                        )
-                      }
-                      className="mt-2.5 w-fit border-b border-black/30 pb-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#0a0a0a]/80 lg:hidden"
-                    >
-                      {product.inStock ? "В корзину" : "Нет в наличии"}
-                    </button>
+                    {/* Mobile / Touch Quick Actions */}
+                    <div className="mt-2.5 flex items-center gap-4 lg:hidden">
+                      <button
+                        type="button"
+                        disabled={!product.inStock}
+                        onClick={() =>
+                          onQuickAdd(
+                            product,
+                            product.sizes[1] ?? product.sizes[0] ?? "M"
+                          )
+                        }
+                        className="w-fit border-b border-black/30 pb-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#0a0a0a]/80"
+                      >
+                        {product.inStock ? "В корзину" : "Нет в наличии"}
+                      </button>
+                      {onTryInFittingRoom && (
+                        <button
+                          type="button"
+                          onClick={() => onTryInFittingRoom(product)}
+                          className="inline-flex items-center gap-1 border-b border-[#6b1d2a] pb-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6b1d2a]"
+                        >
+                          <Sparkles className="h-3 w-3" strokeWidth={1.6} />
+                          <span>В образах</span>
+                        </button>
+                      )}
+                    </div>
                   </motion.article>
                 );
               })}
