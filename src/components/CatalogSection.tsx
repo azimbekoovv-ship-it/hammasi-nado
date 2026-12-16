@@ -161,8 +161,8 @@ export function CatalogSection({
                     data-testid={`product-card-${product.sku}`}
                     className="group flex flex-col"
                   >
-                    {/* Square Cool-Grey Studio Flat-Lay Tile */}
-                    <div className="relative aspect-square overflow-hidden bg-[#e8e8e8]">
+                    {/* Portrait Studio Tile showing full true-color real garment */}
+                    <div className="relative aspect-[3/4] overflow-hidden bg-[#e8e8e8]">
                       <button
                         type="button"
                         onClick={() => onSelectProduct(product)}
@@ -172,7 +172,7 @@ export function CatalogSection({
                           src={product.imageUrl}
                           alt={product.name}
                           loading={idx < 4 ? "eager" : "lazy"}
-                          className="h-full w-full object-cover grayscale transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                          className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                         />
                       </button>
 
@@ -181,7 +181,7 @@ export function CatalogSection({
                         type="button"
                         onClick={() => toggleWishlist(product.id)}
                         aria-label={`Добавить ${product.name} в избранное`}
-                        className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center text-[#0a0a0a]/75 transition-colors duration-150 hover:text-[#0a0a0a]"
+                        className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center bg-white/80 text-[#0a0a0a]/80 backdrop-blur-[2px] transition-colors duration-150 hover:bg-white hover:text-[#6b1d2a]"
                       >
                         <Heart
                           className={`h-4 w-4 transition-colors duration-150 ${

@@ -60,7 +60,7 @@ export function ProductModal({
               <img
                 src={product.imageUrl}
                 alt={product.name}
-                className="h-full w-full object-cover grayscale"
+                className="h-full w-full object-cover object-top"
               />
             </div>
 

@@ -19,7 +19,7 @@ test.describe("NAQSH Atelier — Full E2E Suite", () => {
     await expect(page.getByTestId("store-phone")).toContainText("+998");
 
     // Prices in Uzbek soums (сум)
-    const coatPrice = page.getByTestId("product-price-HN-2601");
+    const coatPrice = page.getByTestId("product-price-HN-01");
     await expect(coatPrice).toContainText("сум");
     await page.waitForTimeout(450);
 
@@ -29,8 +29,8 @@ test.describe("NAQSH Atelier — Full E2E Suite", () => {
     });
 
     // Hover card and add item to cart, verify counter & total in сум
-    await page.getByTestId("product-card-HN-2601").hover();
-    await page.getByTestId("quick-add-HN-2601").click();
+    await page.getByTestId("product-card-HN-01").hover();
+    await page.getByTestId("quick-add-HN-01").click();
     await expect(page.getByTestId("cart-count")).toHaveText("1");
     await expect(page.getByTestId("cart-total")).toContainText("сум");
 
@@ -157,7 +157,7 @@ test.describe("NAQSH Atelier — Full E2E Suite", () => {
     await page.goto("/tma");
     await expect(page.getByTestId("tma-shell")).toBeVisible();
     await expect(page.getByText("Telegram Mini App").first()).toBeVisible();
-    await expect(page.getByTestId("product-price-HN-2601")).toContainText("сум");
+    await expect(page.getByTestId("product-price-HN-01")).toContainText("сум");
     await expect(page.getByTestId("ai-assistant-toggle")).toBeVisible();
   });
 });
