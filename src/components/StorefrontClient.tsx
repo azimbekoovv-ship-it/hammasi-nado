@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { AiAssistantWidget } from "@/components/AiAssistantWidget";
+import { BrandIntroSplash } from "@/components/BrandIntroSplash";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CatalogSection } from "@/components/CatalogSection";
 import { FeedbackSection } from "@/components/FeedbackSection";
@@ -87,6 +88,12 @@ export function StorefrontClient({
 
   return (
     <div className="min-h-screen bg-[var(--bg-page)]">
+      <BrandIntroSplash
+        brandName={initialContent.brand_name}
+        brandShortName={initialContent.brand_short_name}
+        seasonLabel={initialContent.season_label}
+      />
+
       <Navbar
         brandName={initialContent.brand_name}
         brandShortName={initialContent.brand_short_name}
