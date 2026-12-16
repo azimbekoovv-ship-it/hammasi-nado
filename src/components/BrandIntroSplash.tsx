@@ -10,24 +10,19 @@ interface BrandIntroSplashProps {
 
 export function BrandIntroSplash({ brandName }: BrandIntroSplashProps) {
   const [done, setDone] = useState(false);
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   const skipIntro = useCallback(() => {
-    if (!overlayRef.current || !textRef.current) {
+    if (!stageRef.current) {
       setDone(true);
       return;
     }
     tlRef.current?.kill();
-    overlayRef.current.style.pointerEvents = "none";
-    gsap.to(textRef.current, {
-      scale: 1.55,
-      opacity: 0,
-      duration: 0.35,
-      ease: "power2.out",
-    });
-    gsap.to(overlayRef.current, {
+    stageRef.current.style.pointerEvents = "none";
+    gsap.to(stageRef.current, {
+      scale: 1.5,
       opacity: 0,
       duration: 0.35,
       ease: "power2.out",
@@ -44,44 +39,34 @@ export function BrandIntroSplash({ brandName }: BrandIntroSplashProps) {
       return () => clearTimeout(t);
     }
 
-    if (!overlayRef.current || !textRef.current) return;
+    if (!stageRef.current || !textRef.current) return;
 
-    const overlay = overlayRef.current;
+    const stage = stageRef.current;
     const textEl = textRef.current;
 
-    // ONE single continuous scale tween (power3.in) from 0.94 -> 1.72 across the entire 2.15s:
-    // zero velocity breaks, zero stops, zero jolts — calm drift during scramble/read
-    // naturally accelerates into a smooth zoom-through dissolve into the storefront.
+    // Scale the entire splash stage (background + architectural frame + Hammasi Nado)
+    // as ONE single unified layer along one continuous power3.in curve.
     const tl = gsap.timeline({
       onComplete: () => setDone(true),
     });
 
-    // 1. Fade text in gently at the start
     tl.fromTo(
       textEl,
       { opacity: 0 },
-      { opacity: 1, duration: 0.35, ease: "power2.out" },
+      { opacity: 1, duration: 0.32, ease: "power2.out" },
       0
     )
-      // 2. ONE uninterrupted scale curve for the entire intro (no second scale tween!)
       .fromTo(
-        textEl,
-        { scale: 0.94 },
-        { scale: 1.72, duration: 2.15, ease: "power3.in" },
+        stage,
+        { scale: 1 },
+        { scale: 1.55, duration: 2.15, ease: "power3.in" },
         0
       )
-      // 3. Release pointer events as the dissolve begins so the site is immediately clickable
       .add(() => {
-        overlay.style.pointerEvents = "none";
+        stage.style.pointerEvents = "none";
       }, 1.38)
-      // 4. Smooth translucent fade of text + backdrop while scale continues accelerating seamlessly
       .to(
-        textEl,
-        { opacity: 0, duration: 0.72, ease: "power2.in" },
-        1.43
-      )
-      .to(
-        overlay,
+        stage,
         { opacity: 0, duration: 0.78, ease: "power2.inOut" },
         1.37
       );
@@ -105,23 +90,47 @@ export function BrandIntroSplash({ brandName }: BrandIntroSplashProps) {
 
   return (
     <div
-      ref={overlayRef}
       data-testid="brand-intro-splash"
-      onClick={skipIntro}
-      role="status"
-      aria-live="polite"
-      className="fixed inset-0 z-[60] flex cursor-pointer items-center justify-center overflow-hidden bg-[var(--bg-page)] px-6 select-none"
+      className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
     >
+      {/* Unified zooming layer: background + architectural frame + brand title */}
       <div
-        ref={textRef}
-        className="will-change-transform px-3 text-center font-brand text-[46px] font-normal italic leading-[1.15] tracking-[0.01em] sm:text-[72px] lg:text-[92px]"
+        ref={stageRef}
+        onClick={skipIntro}
+        role="status"
+        aria-live="polite"
+        className="pointer-events-auto relative flex h-full w-full origin-center cursor-pointer items-center justify-center bg-[var(--bg-page)] px-6 will-change-transform select-none"
       >
-        <ScrambleTextCenter
-          text={brandName}
-          startDelayMs={180}
-          staggerMs={65}
-          tickMs={34}
+        {/* Subtle limestone atelier backdrop so the background zoom is visibly felt */}
+        <img
+          src="/images/lookbook-atelier.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.18]"
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[var(--bg-page)]/76"
+        />
+
+        {/* Quiet architectural hairline frame that expands outward with the background */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-5 rounded-[16px] border border-[var(--hairline-strong)] sm:inset-10"
+        />
+
+        {/* Brand name moving in exact lockstep with the background */}
+        <div
+          ref={textRef}
+          className="relative z-10 px-3 text-center font-brand text-[46px] font-normal italic leading-[1.15] tracking-[0.01em] sm:text-[72px] lg:text-[92px]"
+        >
+          <ScrambleTextCenter
+            text={brandName}
+            startDelayMs={180}
+            staggerMs={65}
+            tickMs={34}
+          />
+        </div>
       </div>
     </div>
   );
