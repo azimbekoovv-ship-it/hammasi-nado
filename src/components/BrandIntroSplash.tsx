@@ -113,12 +113,6 @@ export function BrandIntroSplash({ brandName }: BrandIntroSplashProps) {
           className="pointer-events-none absolute inset-0 bg-[var(--bg-page)]/76"
         />
 
-        {/* Quiet architectural hairline frame that expands outward with the background */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-5 rounded-[16px] border border-[var(--hairline-strong)] sm:inset-10"
-        />
-
         {/* Brand name moving in exact lockstep with the background */}
         <div
           ref={textRef}
