@@ -6,6 +6,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  RotateCcw,
   ShoppingBag,
   Sparkles,
   X,
@@ -13,10 +14,13 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { formatUzs } from "@/lib/format";
 import {
+  ALL_FITTING_VIEWS,
+  BASE_MODEL_LOOK,
   findBestLookForClick,
   FITTING_TABS,
-  getLooksContainingSku,
   getProductSlot,
+  getViewById,
+  getViewsForSku,
   MODEL_LOOKS,
   type FittingFilterTab,
   type ModelLook,
@@ -109,10 +113,10 @@ function FittingRoomInner({
 }: FittingRoomInnerProps) {
   const initialLook: ModelLook = useMemo(() => {
     if (initialProduct) {
-      const matching = getLooksContainingSku(initialProduct.sku);
+      const matching = getViewsForSku(initialProduct.sku);
       if (matching.length > 0) return matching[0];
     }
-    return MODEL_LOOKS[0];
+    return BASE_MODEL_LOOK;
   }, [initialProduct]);
 
   const [activeTab, setActiveTab] = useState<FittingFilterTab>("all");
@@ -126,25 +130,30 @@ function FittingRoomInner({
   const [aiNote, setAiNote] = useState<string | null>(null);
   const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
 
+  // Preload all fitting room model photos once opened for instant zero-blink swaps
+  useEffect(() => {
+    for (const view of ALL_FITTING_VIEWS) {
+      const preload = new window.Image();
+      preload.src = view.imageUrl;
+    }
+  }, []);
+
   const productBySku = useMemo(() => {
     const map = new Map<string, Product>();
     for (const p of products) map.set(p.sku, p);
     return map;
   }, [products]);
 
-  const activeLook = useMemo(
-    () => MODEL_LOOKS.find((l) => l.id === activeLookId) ?? MODEL_LOOKS[0],
-    [activeLookId]
-  );
+  const activeLook = useMemo(() => getViewById(activeLookId), [activeLookId]);
 
-  const activeLookIndex = useMemo(
-    () => Math.max(0, MODEL_LOOKS.findIndex((l) => l.id === activeLook.id)),
+  const activeOutfitIndex = useMemo(
+    () => MODEL_LOOKS.findIndex((l) => l.id === activeLook.id),
     [activeLook.id]
   );
 
-  // Alternate looks for the currently focused SKU ("одна вещь в разных образах")
+  // Alternate views for the currently focused SKU (solo on base model + full outfits)
   const focusedItemLooks = useMemo(
-    () => (focusedSku ? getLooksContainingSku(focusedSku) : []),
+    () => (focusedSku ? getViewsForSku(focusedSku) : []),
     [focusedSku]
   );
 
@@ -174,16 +183,28 @@ function FittingRoomInner({
 
   const handleSelectProduct = (product: Product) => {
     const nextLook = findBestLookForClick(product.sku, activeLook);
-    setFocusedSku(product.sku);
+    setFocusedSku(nextLook.kind === "base" ? null : product.sku);
     setActiveLookId(nextLook.id);
     setExcludedSkus([]);
     setAiNote(null);
   };
 
+  const handleResetToBase = () => {
+    setActiveLookId(BASE_MODEL_LOOK.id);
+    setFocusedSku(null);
+    setExcludedSkus([]);
+    setAiNote(null);
+  };
+
   const handleStepLook = (delta: number) => {
-    const nextIdx =
-      (activeLookIndex + delta + MODEL_LOOKS.length) % MODEL_LOOKS.length;
-    setActiveLookId(MODEL_LOOKS[nextIdx].id);
+    if (activeOutfitIndex === -1) {
+      const target = delta > 0 ? MODEL_LOOKS[0] : MODEL_LOOKS[MODEL_LOOKS.length - 1];
+      setActiveLookId(target.id);
+    } else {
+      const nextIdx =
+        (activeOutfitIndex + delta + MODEL_LOOKS.length) % MODEL_LOOKS.length;
+      setActiveLookId(MODEL_LOOKS[nextIdx].id);
+    }
     setFocusedSku(null);
     setExcludedSkus([]);
     setAiNote(null);
@@ -299,7 +320,7 @@ function FittingRoomInner({
           <div className="mt-3 grid min-h-0 flex-1 grid-cols-2 gap-2.5 overflow-y-auto pr-1">
             {visibleProducts.map((product) => {
               const isWornNow = activeLook.skus.includes(product.sku);
-              const lookCount = getLooksContainingSku(product.sku).length;
+              const viewCount = getViewsForSku(product.sku).length;
               return (
                 <button
                   key={product.id}
@@ -324,9 +345,9 @@ function FittingRoomInner({
                         На модели
                       </span>
                     ) : (
-                      lookCount > 1 && (
+                      viewCount > 1 && (
                         <span className="absolute bottom-1.5 left-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium text-[#0a0a0a]">
-                          {lookCount} образа
+                          {viewCount} вида
                         </span>
                       )
                     )}
@@ -346,7 +367,7 @@ function FittingRoomInner({
 
         {/* CENTER STAGE: Real Studio Photo of Your Model (5 cols) */}
         <section className="relative flex min-h-[560px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/8 bg-[#dcdedd] px-4 py-4 lg:col-span-5 lg:min-h-0">
-          {/* Top Bar: Mood + Same-Item Multi-Look Switcher */}
+          {/* Top Bar: Mood + Same-Item Multi-View Switcher (База / Образ 1 / Образ 2) */}
           <div className="relative z-20 flex w-full items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-[#0a0a0a] backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#6b1d2a]" />
@@ -355,33 +376,44 @@ function FittingRoomInner({
 
             {focusedItemLooks.length > 1 ? (
               <div className="inline-flex rounded-full border border-black/10 bg-white/95 p-0.5 text-[11px] font-semibold">
-                {focusedItemLooks.map((look, idx) => {
-                  const active = look.id === activeLook.id;
-                  return (
-                    <button
-                      key={look.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveLookId(look.id);
-                        setExcludedSkus([]);
-                        setAiNote(null);
-                      }}
-                      data-testid={`fitting-variant-${idx + 1}`}
-                      className={`rounded-full px-3 py-0.5 transition-colors ${
-                        active
-                          ? "bg-[#6b1d2a] text-white"
-                          : "text-[#525252] hover:text-[#0a0a0a]"
-                      }`}
-                    >
-                      Образ {idx + 1}
-                    </button>
-                  );
-                })}
+                {(() => {
+                  let outfitCounter = 0;
+                  return focusedItemLooks.map((look, idx) => {
+                    const active = look.id === activeLook.id;
+                    const label =
+                      look.kind === "solo"
+                        ? "База"
+                        : `Образ ${++outfitCounter}`;
+                    return (
+                      <button
+                        key={look.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveLookId(look.id);
+                          setExcludedSkus([]);
+                          setAiNote(null);
+                        }}
+                        data-testid={`fitting-variant-${idx + 1}`}
+                        className={`rounded-full px-3 py-0.5 transition-colors ${
+                          active
+                            ? "bg-[#6b1d2a] text-white"
+                            : "text-[#525252] hover:text-[#0a0a0a]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  });
+                })()}
               </div>
-            ) : (
+            ) : activeOutfitIndex >= 0 ? (
               <span className="font-mono text-[11px] tabular-nums text-[#404040]">
-                {String(activeLookIndex + 1).padStart(2, "0")} /{" "}
+                {String(activeOutfitIndex + 1).padStart(2, "0")} /{" "}
                 {String(MODEL_LOOKS.length).padStart(2, "0")}
+              </span>
+            ) : (
+              <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#525252]">
+                База
               </span>
             )}
           </div>
@@ -398,23 +430,21 @@ function FittingRoomInner({
               <ChevronLeft className="h-4 w-4" strokeWidth={1.6} />
             </button>
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeLook.id}
-                initial={{ opacity: 0, scale: 0.985 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.985 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                className="flex h-full max-h-[520px] items-center justify-center"
-              >
-                <img
+            <div className="relative flex h-full max-h-[520px] w-full items-center justify-center">
+              <AnimatePresence initial={false}>
+                <motion.img
+                  key={activeLook.id}
                   src={activeLook.imageUrl}
                   alt={activeLook.title}
                   data-testid="fitting-model-photo"
-                  className="h-full max-h-[520px] w-auto rounded-[14px] object-contain shadow-[0_18px_40px_rgba(0,0,0,0.12)]"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                  className="absolute h-full max-h-[520px] w-auto rounded-[14px] object-contain shadow-[0_18px_40px_rgba(0,0,0,0.12)]"
                 />
-              </motion.div>
-            </AnimatePresence>
+              </AnimatePresence>
+            </div>
 
             <button
               type="button"
@@ -444,6 +474,18 @@ function FittingRoomInner({
                 <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
                 <span>{aiLoading ? "Подбираю..." : "ИИ-стилист"}</span>
               </button>
+
+              {activeLook.kind !== "base" && (
+                <button
+                  type="button"
+                  onClick={handleResetToBase}
+                  data-testid="fitting-reset-btn"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/12 bg-white/90 px-3.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>Сбросить</span>
+                </button>
+              )}
 
               {/* Minimal Look Strip Dots */}
               <div className="flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-2 backdrop-blur-sm">
@@ -485,6 +527,12 @@ function FittingRoomInner({
 
             {/* Real Store Items in This Look */}
             <div className="mt-4 space-y-2.5">
+              {activeLook.kind === "base" && (
+                <div className="rounded-[10px] border border-dashed border-black/15 bg-[#fafafa] px-3.5 py-4 text-[12px] leading-[1.5] text-[#525252]">
+                  Сейчас на модели базовая одежда (чёрная майка, леггинсы и белые носки). Нажмите на любую вещь слева, чтобы примерить её.
+                </div>
+              )}
+
               {wornProducts.map((product) => {
                 const included = !excludedSkus.includes(product.sku);
                 return (
@@ -612,8 +660,12 @@ function FittingRoomInner({
                   <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
                   <span>
                     {selectedToBuy.length > 0
-                      ? "Купить образ"
-                      : "Скоро в продаже"}
+                      ? selectedToBuy.length === 1
+                        ? "Купить вещь"
+                        : "Купить образ"
+                      : activeLook.kind === "base"
+                        ? "Выберите вещь слева"
+                        : "Скоро в продаже"}
                   </span>
                 </>
               )}

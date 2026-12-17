@@ -1,7 +1,10 @@
 import type { Product } from "@/types/store";
 
+export type FittingViewKind = "base" | "solo" | "outfit";
+
 export interface ModelLook {
   id: string;
+  kind: FittingViewKind;
   title: string;
   mood: string;
   imageUrl: string;
@@ -13,9 +16,79 @@ export interface ModelLook {
   bonusPieces?: string[];
 }
 
+export const BASE_MODEL_LOOK: ModelLook = {
+  id: "base",
+  kind: "base",
+  title: "Базовая модель",
+  mood: "Базовая основа",
+  imageUrl: "/images/fitting/base.jpg",
+  skus: [],
+  stylingTip:
+    "Выберите верх или низ слева — вещь сразу примерится на базовую модель. Или нажмите «ИИ-стилист» для готового образа.",
+};
+
+/**
+ * Single-garment try-on photos shot 1:1 on the exact approved base model
+ * (tops paired with black base leggings + white short socks;
+ * bottoms paired with black base camisole + white short socks).
+ */
+export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
+  {
+    id: "fit-hn-01",
+    kind: "solo",
+    title: "Бежевая укороченная куртка на базовой модели",
+    mood: "Примерка верха",
+    imageUrl: "/images/fitting/hn-01.jpg",
+    skus: ["HN-01"],
+    stylingTip:
+      "Укороченная посадка подчёркивает линию талии. Нажмите «Образ 1» или «Образ 2» сверху, чтобы увидеть куртку с брюками и джинсами.",
+  },
+  {
+    id: "fit-hn-02",
+    kind: "solo",
+    title: "Серый вязаный кардиган с воланом",
+    mood: "Примерка верха",
+    imageUrl: "/images/fitting/hn-02.jpg",
+    skus: ["HN-02"],
+    stylingTip:
+      "Мягкий волан и перламутровые пуговицы аккуратно садятся по плечам. Нажмите на бежевые брюки, чтобы собрать готовый образ.",
+  },
+  {
+    id: "fit-hn-03",
+    kind: "solo",
+    title: "Шоколадная базовая майка в рубчик",
+    mood: "Примерка верха",
+    imageUrl: "/images/fitting/hn-03.jpg",
+    skus: ["HN-03"],
+    stylingTip:
+      "Плотный трикотаж в рубчик идеально держит форму и легко комбинируется с любым низом и верхней одеждой.",
+  },
+  {
+    id: "fit-hn-04",
+    kind: "solo",
+    title: "Шоколадный кардиган на пуговицах",
+    mood: "Примерка верха",
+    imageUrl: "/images/fitting/hn-04.jpg",
+    skus: ["HN-04"],
+    stylingTip:
+      "Чёткий укороченный силуэт с широкой резинкой по низу — одинаково хорошо смотрится с мини-юбкой и широкими брюками.",
+  },
+  {
+    id: "fit-hn-05",
+    kind: "solo",
+    title: "Чёрные широкие джинсы с диагональным швом",
+    mood: "Примерка низа",
+    imageUrl: "/images/fitting/hn-05.jpg",
+    skus: ["HN-05"],
+    stylingTip:
+      "Высокая посадка и диагональный шов вытягивают силуэт. Добавьте бежевую куртку слева для готового городского образа.",
+  },
+] as const;
+
 export const MODEL_LOOKS: readonly ModelLook[] = [
   {
     id: "look-01",
+    kind: "outfit",
     title: "Серый кардиган и бежевые палаццо",
     mood: "Элегантный день",
     imageUrl: "/images/looks/look-01.jpg",
@@ -25,6 +98,7 @@ export const MODEL_LOOKS: readonly ModelLook[] = [
   },
   {
     id: "look-02",
+    kind: "outfit",
     title: "Бежевая куртка, майка и чёрный деним",
     mood: "Городской контраст",
     imageUrl: "/images/looks/look-02.jpg",
@@ -34,6 +108,7 @@ export const MODEL_LOOKS: readonly ModelLook[] = [
   },
   {
     id: "look-03",
+    kind: "outfit",
     title: "Шоколадный кардиган и молочная мини",
     mood: "Собранный кэжуал",
     imageUrl: "/images/looks/look-03.jpg",
@@ -43,6 +118,7 @@ export const MODEL_LOOKS: readonly ModelLook[] = [
   },
   {
     id: "look-04",
+    kind: "outfit",
     title: "Шоколадная майка и графитовый деним",
     mood: "Чистый минимализм",
     imageUrl: "/images/looks/look-04.jpg",
@@ -52,6 +128,7 @@ export const MODEL_LOOKS: readonly ModelLook[] = [
   },
   {
     id: "look-05",
+    kind: "outfit",
     title: "Застёгнутая куртка и голубые джинсы",
     mood: "Расслабленный город",
     imageUrl: "/images/looks/look-05.jpg",
@@ -61,6 +138,7 @@ export const MODEL_LOOKS: readonly ModelLook[] = [
   },
   {
     id: "look-06",
+    kind: "outfit",
     title: "Шоколадный кардиган и бежевые брюки",
     mood: "Офис и встреча",
     imageUrl: "/images/looks/look-06.jpg",
@@ -70,6 +148,7 @@ export const MODEL_LOOKS: readonly ModelLook[] = [
   },
   {
     id: "look-07",
+    kind: "outfit",
     title: "Полосатый свитшот и чёрные джинсы",
     mood: "Выходной ритм",
     imageUrl: "/images/looks/look-07.jpg",
@@ -80,6 +159,7 @@ export const MODEL_LOOKS: readonly ModelLook[] = [
   },
   {
     id: "look-08",
+    kind: "outfit",
     title: "Чёрный хенли и оливковая мини-юбка",
     mood: "Капсула предзаказа",
     imageUrl: "/images/looks/look-08.jpg",
@@ -91,6 +171,12 @@ export const MODEL_LOOKS: readonly ModelLook[] = [
     stylingTip:
       "Контраст фактурного чёрного трикотажа и плотного оливкового денима с ремнём.",
   },
+] as const;
+
+export const ALL_FITTING_VIEWS: readonly ModelLook[] = [
+  BASE_MODEL_LOOK,
+  ...SOLO_FITTING_LOOKS,
+  ...MODEL_LOOKS,
 ] as const;
 
 export type FittingFilterTab = "all" | "outerwear" | "top" | "bottom";
@@ -113,34 +199,68 @@ export function getProductSlot(product: Product): Exclude<FittingFilterTab, "all
   return "top";
 }
 
+export function getViewById(id: string): ModelLook {
+  return ALL_FITTING_VIEWS.find((v) => v.id === id) ?? BASE_MODEL_LOOK;
+}
+
+export function getSoloViewForSku(sku: string): ModelLook | undefined {
+  return SOLO_FITTING_LOOKS.find((v) => v.skus.includes(sku));
+}
+
 export function getLooksContainingSku(sku: string): ModelLook[] {
   return MODEL_LOOKS.filter((look) => look.skus.includes(sku));
 }
 
 /**
- * Finds the best real model look photo when a customer clicks a garment.
- * Prefers a look that combines the clicked SKU with any already-active SKU!
+ * Returns all available views for a product:
+ * first its pixel-locked solo try-on on the base model (if available),
+ * followed by all full outfit looks containing that SKU.
+ */
+export function getViewsForSku(sku: string): ModelLook[] {
+  const solo = getSoloViewForSku(sku);
+  const outfits = getLooksContainingSku(sku);
+  return solo ? [solo, ...outfits] : outfits;
+}
+
+/**
+ * Resolves the best real photo when a customer clicks a garment:
+ * 1) Clicking the currently worn solo item again takes it off -> returns to BASE_MODEL_LOOK.
+ * 2) If a styled pair look combines the clicked SKU with an already-worn SKU -> switches to that combo look.
+ * 3) Otherwise prefers the pixel-locked solo try-on on the base model (or first outfit look if solo is pending).
  */
 export function findBestLookForClick(
   clickedSku: string,
   currentLook: ModelLook
 ): ModelLook {
-  const candidates = getLooksContainingSku(clickedSku);
-  if (candidates.length === 0) return currentLook;
+  const solo = getSoloViewForSku(clickedSku);
+  const outfits = getLooksContainingSku(clickedSku);
 
-  // Prefer a look containing BOTH the clicked SKU and at least one other SKU from current look
-  const comboMatch = candidates.find(
-    (look) =>
-      look.id !== currentLook.id &&
-      look.skus.some((s) => s !== clickedSku && currentLook.skus.includes(s))
-  );
-  if (comboMatch) return comboMatch;
-
-  // If already viewing one look for this SKU and there is another look for the same SKU, cycle to it!
-  if (currentLook.skus.includes(clickedSku) && candidates.length > 1) {
-    const idx = candidates.findIndex((l) => l.id === currentLook.id);
-    return candidates[(idx + 1) % candidates.length];
+  // Clicking the exact same solo item again removes it -> return to base model
+  if (currentLook.kind === "solo" && currentLook.skus[0] === clickedSku) {
+    return BASE_MODEL_LOOK;
   }
 
-  return candidates[0];
+  // If another SKU is currently worn, check if a real paired outfit combines BOTH
+  if (currentLook.skus.length > 0 && !currentLook.skus.includes(clickedSku)) {
+    const comboMatch = outfits.find((look) =>
+      look.skus.some((s) => s !== clickedSku && currentLook.skus.includes(s))
+    );
+    if (comboMatch) return comboMatch;
+  }
+
+  // If starting from base model or switching items cleanly, prefer the pixel-locked solo try-on
+  if (solo && currentLook.id !== solo.id) {
+    return solo;
+  }
+
+  // Fallback to cycling outfit looks if no solo photo exists yet
+  if (outfits.length > 0) {
+    if (currentLook.skus.includes(clickedSku) && outfits.length > 1) {
+      const idx = outfits.findIndex((l) => l.id === currentLook.id);
+      return outfits[(idx + 1) % outfits.length];
+    }
+    return outfits[0];
+  }
+
+  return currentLook;
 }
