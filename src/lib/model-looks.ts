@@ -2,18 +2,14 @@ import type { Product } from "@/types/store";
 
 export type FittingViewKind = "base" | "solo";
 
-export type TurntableAngle = 0 | 90 | 180 | 270;
-
 export interface ModelLook {
   id: string;
   kind: FittingViewKind;
   title: string;
   mood: string;
   imageUrl: string;
-  /** Transparent full-body PNG cutout standing borderless on the 360° podium */
+  /** Transparent full-body PNG cutout standing borderless inside the fitting room */
   cutoutUrl: string;
-  /** Real multi-angle 360° studio frames (0° front, 90° left, 180° back, 270° right) */
-  angles: Partial<Record<TurntableAngle, string>>;
   /** Real store SKUs worn in this mannequin try-on */
   skus: string[];
   /** Short 1-line fit & styling note */
@@ -24,29 +20,27 @@ export const BASE_MODEL_LOOK: ModelLook = {
   id: "base",
   kind: "base",
   title: "Базовый манекен",
-  mood: "Манекен 360°",
+  mood: "Базовая основа",
   imageUrl: "/images/fitting/base.jpg",
   cutoutUrl: "/images/fitting/cutout-base.png",
-  angles: { 0: "/images/fitting/cutout-base.png" },
   skus: [],
   stylingTip:
-    "Выберите любую вещь слева — она сразу примерится на манекен. Покрутите манекен мышкой на 360°.",
+    "Выберите любую вещь слева — она сразу примерится на манекен.",
 };
 
 /**
- * Pixel-locked full-body mannequin try-on cutouts shot 1:1 on the exact approved base mannequin:
- * - Tops paired with base black leggings + crisp white short socks
- * - Bottoms paired with base black camisole + crisp white short socks
+ * Full-body mannequin try-on cutouts for ALL 9 individual garments (HN-01..HN-09):
+ * - Tops (HN-01..HN-04) paired with base black leggings + white short socks
+ * - Bottoms (HN-05..HN-09) paired with base black camisole + white short socks
  */
 export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
   {
     id: "fit-hn-01",
     kind: "solo",
     title: "Бежевая укороченная куртка",
-    mood: "Примерка верха",
+    mood: "Верхняя одежда",
     imageUrl: "/images/fitting/hn-01.jpg",
     cutoutUrl: "/images/fitting/cutout-hn-01.png",
-    angles: { 0: "/images/fitting/cutout-hn-01.png" },
     skus: ["HN-01"],
     stylingTip:
       "Укороченная посадка из плотного хлопкового твила чётко подчёркивает линию талии и плеч.",
@@ -55,10 +49,9 @@ export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
     id: "fit-hn-02",
     kind: "solo",
     title: "Серый вязаный кардиган с воланом",
-    mood: "Примерка верха",
+    mood: "Трикотаж",
     imageUrl: "/images/fitting/hn-02.jpg",
     cutoutUrl: "/images/fitting/cutout-hn-02.png",
-    angles: { 0: "/images/fitting/cutout-hn-02.png" },
     skus: ["HN-02"],
     stylingTip:
       "Мягкий волан по вырезу и перламутровые пуговицы аккуратно садятся по плечам без лишнего объёма.",
@@ -67,10 +60,9 @@ export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
     id: "fit-hn-03",
     kind: "solo",
     title: "Шоколадная базовая майка в рубчик",
-    mood: "Примерка верха",
+    mood: "Блузы и лонгсливы",
     imageUrl: "/images/fitting/hn-03.jpg",
     cutoutUrl: "/images/fitting/cutout-hn-03.png",
-    angles: { 0: "/images/fitting/cutout-hn-03.png" },
     skus: ["HN-03"],
     stylingTip:
       "Плотный трикотаж в рубчик держит форму и легко сочетается с любыми широкими брюками или курткой.",
@@ -79,10 +71,9 @@ export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
     id: "fit-hn-04",
     kind: "solo",
     title: "Шоколадный кардиган на пуговицах",
-    mood: "Примерка верха",
+    mood: "Трикотаж",
     imageUrl: "/images/fitting/hn-04.jpg",
     cutoutUrl: "/images/fitting/cutout-hn-04.png",
-    angles: { 0: "/images/fitting/cutout-hn-04.png" },
     skus: ["HN-04"],
     stylingTip:
       "Укороченный крой с широкой резинкой по низу и манжетам идеально садится на высокую талию.",
@@ -91,13 +82,56 @@ export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
     id: "fit-hn-05",
     kind: "solo",
     title: "Чёрные широкие джинсы с диагональным швом",
-    mood: "Примерка низа",
+    mood: "Брюки",
     imageUrl: "/images/fitting/hn-05.jpg",
     cutoutUrl: "/images/fitting/cutout-hn-05.png",
-    angles: { 0: "/images/fitting/cutout-hn-05.png" },
     skus: ["HN-05"],
     stylingTip:
       "Высокая посадка и архитектурный диагональный шов из плотного чёрного денима визуально вытягивают силуэт.",
+  },
+  {
+    id: "fit-hn-06",
+    kind: "solo",
+    title: "Графитовые широкие джинсы с ремнём",
+    mood: "Брюки",
+    imageUrl: "/images/products/pin-06.jpg",
+    cutoutUrl: "/images/fitting/cutout-hn-06.png",
+    skus: ["HN-06"],
+    stylingTip:
+      "Винтажная графитовая варка и комплектный чёрный кожаный ремень с матовой пряжкой акцентируют талию.",
+  },
+  {
+    id: "fit-hn-07",
+    kind: "solo",
+    title: "Бежевые широкие брюки со складками",
+    mood: "Брюки",
+    imageUrl: "/images/products/pin-07.jpg",
+    cutoutUrl: "/images/fitting/cutout-hn-07.png",
+    skus: ["HN-07"],
+    stylingTip:
+      "Двойные защипы у талии и струящаяся костюмная вискоза создают вытянутую архитектурную вертикаль.",
+  },
+  {
+    id: "fit-hn-08",
+    kind: "solo",
+    title: "Светло-голубые широкие джинсы",
+    mood: "Брюки",
+    imageUrl: "/images/products/pin-08.jpg",
+    cutoutUrl: "/images/fitting/cutout-hn-08.png",
+    skus: ["HN-08"],
+    stylingTip:
+      "Расслабленный прямой крой из светло-голубого винтажного денима — лёгкая база на каждый день.",
+  },
+  {
+    id: "fit-hn-09",
+    kind: "solo",
+    title: "Молочная мини-юбка А-силуэта",
+    mood: "Юбки",
+    imageUrl: "/images/products/pin-09.jpg",
+    cutoutUrl: "/images/fitting/cutout-hn-09.png",
+    skus: ["HN-09"],
+    stylingTip:
+      "Чистый структурированный А-силуэт с высокой посадкой и аккуратной пуговицей в тон.",
   },
 ] as const;
 
@@ -143,7 +177,7 @@ export function getViewsForSku(sku: string): ModelLook[] {
 
 /**
  * Pure selective mannequin try-on:
- * - Clicking a garment dresses the 360° mannequin in that garment
+ * - Clicking a garment dresses the mannequin in that garment
  * - Clicking the already-worn garment removes it -> returns to BASE_MODEL_LOOK
  */
 export function findBestLookForClick(

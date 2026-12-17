@@ -10,7 +10,6 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { MannequinTurntable360 } from "@/components/MannequinTurntable360";
 import { formatUzs } from "@/lib/format";
 import {
   ALL_FITTING_VIEWS,
@@ -78,7 +77,7 @@ export function FittingRoomStudio({
           data-testid="fitting-room-modal"
         >
           <FittingRoomInner
-            key={initialProduct?.sku ?? "mannequin-360-default"}
+            key={initialProduct?.sku ?? "atelier-fitting-default"}
             initialProduct={initialProduct}
             brandShortName={brandShortName}
             products={products}
@@ -124,7 +123,7 @@ function FittingRoomInner({
   const [aiNote, setAiNote] = useState<string | null>(null);
   const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
 
-  // Preload all transparent 360° mannequin cutouts for instant zero-blink garment swaps
+  // Preload all transparent mannequin cutouts for instant zero-blink garment swaps
   useEffect(() => {
     for (const view of ALL_FITTING_VIEWS) {
       const preload = new window.Image();
@@ -153,7 +152,7 @@ function FittingRoomInner({
     [wornProducts]
   );
 
-  // Only show items that have real full-body 360° mannequin cutouts
+  // All 9 individual garments (HN-01..HN-09) have seamless full-body mannequin cutouts
   const tryableProducts = useMemo(
     () => products.filter((p) => getViewsForSku(p.sku).length > 0),
     [products]
@@ -214,10 +213,10 @@ function FittingRoomInner({
       exit={{ opacity: 0, scale: 0.985, y: 8 }}
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       onClick={(e) => e.stopPropagation()}
-      className="flex h-[93vh] w-full max-w-[1360px] flex-col overflow-hidden rounded-[20px] border border-black/12 bg-[#efefef] shadow-[0_24px_64px_rgba(0,0,0,0.26)]"
+      className="flex h-[94vh] w-full max-w-[1380px] flex-col overflow-hidden rounded-[20px] border border-black/12 bg-[#efefef] shadow-[0_24px_64px_rgba(0,0,0,0.26)]"
     >
       {/* Slim Minimal Top Bar */}
-      <div className="flex shrink-0 items-center justify-between border-b border-black/8 bg-white px-5 py-3.5">
+      <div className="flex shrink-0 items-center justify-between border-b border-black/8 bg-white px-5 py-3">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -234,7 +233,7 @@ function FittingRoomInner({
             Примерочная
           </h2>
           <span className="hidden text-[12px] text-[#6e6e6e] sm:inline">
-            — манекен 360°
+            — шоурум Hammasi Nado
           </span>
         </div>
 
@@ -249,9 +248,9 @@ function FittingRoomInner({
         </button>
       </div>
 
-      {/* 3-Column Minimalist Studio Body */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-4 lg:grid-cols-12 lg:overflow-hidden">
-        {/* LEFT COLUMN: Selective Garments Ready for 360° Mannequin (4 cols) */}
+      {/* 3-Column Boutique Fitting Studio Body */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-3.5 sm:p-4 lg:grid-cols-12 lg:overflow-hidden">
+        {/* LEFT COLUMN: All 9 Individual Garments (4 cols) */}
         <aside className="flex max-h-[440px] flex-col rounded-[16px] border border-black/8 bg-white p-4 lg:col-span-4 lg:max-h-none lg:min-h-0">
           <div className="flex gap-1 overflow-x-auto border-b border-black/8 pb-3">
             {FITTING_TABS.map((tab) => {
@@ -315,55 +314,131 @@ function FittingRoomInner({
           </div>
         </aside>
 
-        {/* CENTER STAGE: Pure Borderless 360° Mannequin on Podium (5 cols) */}
-        <section className="relative flex min-h-[580px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/8 bg-[#e2e3e5] px-4 py-3.5 lg:col-span-5 lg:min-h-0">
-          {/* Top Bar */}
-          <div className="relative z-30 flex w-full items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-[#0a0a0a] backdrop-blur-sm">
+        {/* CENTER STAGE: Luxury Boutique Fitting Room Backdrop + Large Borderless Mannequin (5 cols) */}
+        <section
+          data-testid="fitting-room-stage"
+          className="relative flex min-h-[620px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/10 bg-[#e4dfd7] px-4 py-3.5 lg:col-span-5 lg:min-h-0"
+        >
+          {/* ARCHITECTURAL LUXURY DRESSING ROOM BACKGROUND */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            {/* Warm Plaster Showroom Wall + Soft Ceiling Gallery Spotlight */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse 74% 58% at 50% 18%, #f8f6f2 0%, #eae5dd 48%, #d7d0c5 100%)",
+              }}
+            />
+
+            {/* Subtle Left & Right Fluted Architectural Wall Moldings */}
+            <div className="absolute inset-y-0 left-0 w-[13%] border-r border-black/[0.06] bg-gradient-to-r from-[#cbc3b7]/55 via-[#d8d1c7]/30 to-transparent" />
+            <div className="absolute inset-y-0 right-0 w-[13%] border-l border-black/[0.06] bg-gradient-to-l from-[#cbc3b7]/55 via-[#d8d1c7]/30 to-transparent" />
+
+            {/* Subtle Deep Oxblood Velvet Fitting Curtain Edge on Far Sides */}
+            <div
+              className="absolute inset-y-0 left-0 w-[34px] opacity-85"
+              style={{
+                background:
+                  "linear-gradient(90deg, #4b141e 0%, #6b1d2a 52%, rgba(107,29,42,0.18) 88%, transparent 100%)",
+              }}
+            />
+            <div
+              className="absolute inset-y-0 right-0 w-[34px] opacity-85"
+              style={{
+                background:
+                  "linear-gradient(270deg, #4b141e 0%, #6b1d2a 52%, rgba(107,29,42,0.18) 88%, transparent 100%)",
+              }}
+            />
+
+            {/* Tall Minimalist Arched Boutique Mirror Frame Behind Mannequin */}
+            <div
+              className="absolute left-1/2 top-[24px] h-[79%] w-[64%] max-w-[340px] -translate-x-1/2 rounded-t-[170px] border border-[#2a2521]/18 shadow-[inset_0_0_40px_rgba(255,255,255,0.65)]"
+              style={{
+                background:
+                  "linear-gradient(165deg, rgba(255,255,255,0.58) 0%, rgba(244,242,238,0.34) 48%, rgba(226,221,214,0.22) 100%)",
+              }}
+            />
+            {/* Inner Fine Brass/Stone Hairline Inside Arch */}
+            <div className="pointer-events-none absolute left-1/2 top-[31px] h-[77%] w-[61%] max-w-[324px] -translate-x-1/2 rounded-t-[162px] border border-white/60" />
+
+            {/* Subtle Ceiling Track Lamp Glow at Top Center */}
+            <div className="absolute left-1/2 top-0 h-[18px] w-[140px] -translate-x-1/2 rounded-b-full bg-white/70 blur-[10px]" />
+
+            {/* Architectural Baseboard Trim + Warm Travertine Showroom Floor */}
+            <div className="absolute inset-x-0 bottom-[18.5%] h-[9px] border-y border-black/[0.08] bg-[#dfd9cf]" />
+            <div
+              className="absolute inset-x-0 bottom-0 h-[18.5%]"
+              style={{
+                background:
+                  "linear-gradient(180deg, #d3cbc0 0%, #dcd5cb 42%, #cfc6ba 100%)",
+              }}
+            />
+
+            {/* Subtle Boutique Rug / Stone Platform Glow Under Mannequin */}
+            <div className="absolute bottom-[5.5%] left-1/2 h-[34px] w-[260px] -translate-x-1/2 rounded-full bg-white/35 blur-[8px]" />
+            {/* Realistic Grounded Contact Shadow Directly Under Her White Socks */}
+            <div className="absolute bottom-[8.2%] left-1/2 h-[15px] w-[146px] -translate-x-1/2 rounded-full bg-[#241d18]/28 blur-[6px]" />
+          </div>
+
+          {/* Top Floating Minimal Pill */}
+          <div className="relative z-20 flex w-full items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-black/8 bg-white/88 px-3 py-1 text-[11px] font-medium text-[#0a0a0a] backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#6b1d2a]" />
               <span>{activeLook.mood}</span>
             </span>
 
-            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#525252]">
-              360° Студия
-            </span>
+            {activeLook.kind !== "base" && (
+              <button
+                type="button"
+                onClick={handleResetToBase}
+                data-testid="fitting-reset-btn"
+                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-black/10 bg-white/88 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
+              >
+                <RotateCcw className="h-3 w-3" strokeWidth={1.7} />
+                <span>Сбросить</span>
+              </button>
+            )}
           </div>
 
-          {/* Full-Bleed Borderless 360° Mannequin Turntable */}
-          <div className="relative -mx-4 my-1 flex min-h-0 w-[calc(100%+2rem)] flex-1 items-center justify-center">
-            <MannequinTurntable360 look={activeLook} />
+          {/* LARGE FULL-HEIGHT BORDERLESS MANNEQUIN */}
+          <div className="relative z-20 flex min-h-0 w-full flex-1 items-end justify-center pb-1">
+            <div className="relative flex h-full w-full items-end justify-center">
+              <AnimatePresence initial={false}>
+                <motion.img
+                  key={activeLook.id}
+                  src={activeLook.cutoutUrl}
+                  alt={activeLook.title}
+                  draggable={false}
+                  data-testid="fitting-model-photo"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14, ease: "easeOut" }}
+                  className="pointer-events-none absolute bottom-0 h-[99%] max-h-[670px] w-auto object-contain drop-shadow-[0_14px_22px_rgba(32,24,18,0.16)]"
+                />
+              </AnimatePresence>
+            </div>
           </div>
 
-          {/* Bottom Caption + Minimal Action Controls */}
-          <div className="relative z-30 flex w-full flex-col items-center gap-2 pt-1">
-            <p className="max-w-[440px] text-center text-[12px] leading-[1.4] text-[#262626]">
+          {/* Compact Bottom Bar: Short Note + AI Stylist */}
+          <div className="relative z-20 flex w-full flex-col items-center gap-1.5 pt-1">
+            <p className="max-w-[430px] rounded-full bg-white/75 px-3.5 py-1 text-center text-[11px] leading-[1.35] text-[#221d1a] backdrop-blur-sm">
               {aiNote ?? activeLook.stylingTip}
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                disabled={aiLoading}
-                onClick={() => void handleAiStylist()}
-                data-testid="fitting-ai-stylist-btn"
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0a0a0a] px-3.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#6b1d2a] disabled:opacity-55"
-              >
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
-                <span>{aiLoading ? "Подбираю..." : "ИИ-стилист"}</span>
-              </button>
-
-              {activeLook.kind !== "base" && (
-                <button
-                  type="button"
-                  onClick={handleResetToBase}
-                  data-testid="fitting-reset-btn"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/12 bg-white/90 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  <span>Сбросить</span>
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              disabled={aiLoading}
+              onClick={() => void handleAiStylist()}
+              data-testid="fitting-ai-stylist-btn"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0a0a0a] px-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-white shadow-sm transition-colors hover:bg-[#6b1d2a] disabled:opacity-55"
+            >
+              <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span>{aiLoading ? "Подбираю..." : "ИИ-стилист"}</span>
+            </button>
           </div>
         </section>
 
