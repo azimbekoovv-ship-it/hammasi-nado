@@ -509,8 +509,8 @@ function FittingRoomInner({
           </div>
         </aside>
 
-        {/* CENTER STAGE: Minimalist Faceless White Boutique Mannequin (5 cols) */}
-        <section className="relative flex min-h-[540px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/8 bg-[#f3f3f5] px-4 py-4 lg:col-span-5 lg:min-h-0">
+        {/* CENTER STAGE: Minimalist Photorealistic White Boutique Mannequin (5 cols) */}
+        <section className="relative flex min-h-[540px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/8 bg-[radial-gradient(circle_at_50%_42%,#efeff1_0%,#e2e3e6_100%)] px-4 py-4 lg:col-span-5 lg:min-h-0">
           {/* Minimal Front / Back Mannequin Toggle */}
           <div className="inline-flex rounded-full border border-black/10 bg-white p-0.5 text-[11px] font-medium">
             <button
