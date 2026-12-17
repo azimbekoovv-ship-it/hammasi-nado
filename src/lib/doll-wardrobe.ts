@@ -1,6 +1,6 @@
 import type { Product } from "@/types/store";
 
-export type DollCategory = "top" | "bottom" | "outerwear" | "set" | "shoes";
+export type DollCategory = "top" | "bottom" | "outerwear" | "shoes";
 
 export interface DollCategoryTab {
   id: DollCategory;
@@ -11,16 +11,17 @@ export const DOLL_CATEGORY_TABS: readonly DollCategoryTab[] = [
   { id: "top", label: "Верх" },
   { id: "bottom", label: "Низ" },
   { id: "outerwear", label: "Верхняя" },
-  { id: "set", label: "Комплекты" },
   { id: "shoes", label: "Обувь" },
 ] as const;
 
 export type TopCut =
   | "longsleeve"
+  | "tank_top"
+  | "ruffle_cardigan"
+  | "cardigan_buttons"
   | "offshoulder"
   | "asymmetric"
   | "vest_shirt"
-  | "cardigan_buttons"
   | "cardigan_polo"
   | "raglan"
   | "hoodie"
@@ -35,12 +36,14 @@ export type BottomCut =
   | "cargo_wide"
   | "straight_jeans"
   | "palazzo"
+  | "mini_skirt"
   | "midi_skirt"
   | "maxi_skirt"
   | "culottes"
   | "relaxed_fleece";
 
 export type OuterwearCut =
+  | "utility_jacket"
   | "cropped_fur_jacket"
   | "long_fur_parka"
   | "contrast_bomber"
@@ -86,7 +89,7 @@ export interface DollGarmentItem {
   priceUzs: number;
   imageUrl?: string;
   swatchColor: string;
-  product: Product | null; // null for styling-only footwear / standalone studio bottoms
+  product: Product | null;
   topVisual?: TopVisualSpec;
   bottomVisual?: BottomVisualSpec;
   outerwearVisual?: OuterwearVisualSpec;
@@ -104,374 +107,98 @@ interface SkuDressMapping {
 
 const SKU_MAPPINGS: Record<string, SkuDressMapping> = {
   "HN-01": {
-    category: "top",
-    shortName: "Полосатый лонгслив",
-    swatchColor: "#5C473B",
-    topVisual: {
-      cut: "longsleeve",
-      color: "#5C473B",
-      secondaryColor: "#E7DFD5",
-      pattern: "stripes",
-      beltColor: "#4A3228",
-    },
-  },
-  "HN-02": {
-    category: "top",
-    shortName: "Светлый лонгслив с ремнём",
-    swatchColor: "#EDE9E1",
-    topVisual: {
-      cut: "longsleeve",
-      color: "#EDE9E1",
-      secondaryColor: "#D6CFC3",
-      pattern: "ribbed",
-      beltColor: "#543B2E",
-    },
-  },
-  "HN-03": {
-    category: "set",
-    shortName: "Молочный костюм с худи",
-    swatchColor: "#E4E2DC",
-    topVisual: {
-      cut: "hoodie",
-      color: "#E4E2DC",
-      secondaryColor: "#CBC8C0",
-    },
-    bottomVisual: {
-      cut: "relaxed_fleece",
-      color: "#E0DED7",
-    },
-  },
-  "HN-04": {
-    category: "top",
-    shortName: "Серая жилетка с рубашкой",
-    swatchColor: "#8E9196",
-    topVisual: {
-      cut: "vest_shirt",
-      color: "#8E9196",
-      secondaryColor: "#F6F6F4",
-      beltColor: "#262626",
-      buttonColor: "#3D3F42",
-    },
-  },
-  "HN-05": {
     category: "outerwear",
-    shortName: "Чёрная кожаная куртка с мехом",
-    swatchColor: "#171719",
+    shortName: "Бежевая куртка с карманами",
+    swatchColor: "#C8B89E",
     outerwearVisual: {
-      cut: "cropped_fur_jacket",
-      color: "#171719",
-      collarColor: "#CBB89D",
-      isLeather: true,
-      hasFurCollar: true,
-    },
-  },
-  "HN-06": {
-    category: "outerwear",
-    shortName: "Шоколадная куртка с мехом",
-    swatchColor: "#3D2720",
-    outerwearVisual: {
-      cut: "cropped_fur_jacket",
-      color: "#3D2720",
-      collarColor: "#A6896E",
-      isLeather: true,
-      hasFurCollar: true,
-    },
-  },
-  "HN-07": {
-    category: "outerwear",
-    shortName: "Удлинённая кожаная парка",
-    swatchColor: "#422B22",
-    outerwearVisual: {
-      cut: "long_fur_parka",
-      color: "#422B22",
-      collarColor: "#2F1E18",
-      isLeather: true,
-      hasFurCollar: true,
-    },
-  },
-  "HN-08": {
-    category: "set",
-    shortName: "Графитовый верх и юбка макси",
-    swatchColor: "#3E4045",
-    topVisual: {
-      cut: "longsleeve",
-      color: "#4B4E54",
-    },
-    bottomVisual: {
-      cut: "maxi_skirt",
-      color: "#1A1A1C",
-    },
-  },
-  "HN-09": {
-    category: "outerwear",
-    shortName: "Кожаный бомбер эспрессо",
-    swatchColor: "#36251F",
-    outerwearVisual: {
-      cut: "contrast_bomber",
-      color: "#36251F",
-      collarColor: "#EAE3D8",
-      isLeather: true,
-      hasFurCollar: false,
-    },
-  },
-  "HN-10": {
-    category: "top",
-    shortName: "Бежевый вязаный кардиган",
-    swatchColor: "#C8B69E",
-    topVisual: {
-      cut: "cardigan_buttons",
-      color: "#C8B69E",
-      secondaryColor: "#B39F85",
-      pattern: "ribbed",
-      buttonColor: "#4A3628",
-    },
-  },
-  "HN-11": {
-    category: "outerwear",
-    shortName: "Серый пушистый кардиган",
-    swatchColor: "#9A9C9F",
-    outerwearVisual: {
-      cut: "fluffy_zip_cardigan",
-      color: "#9A9C9F",
-      collarColor: "#84868A",
+      cut: "utility_jacket",
+      color: "#C8B89E",
+      collarColor: "#B7A68C",
       isLeather: false,
       hasFurCollar: false,
     },
   },
-  "HN-12": {
-    category: "set",
-    shortName: "Чёрный комплект с баской",
-    swatchColor: "#161618",
-    topVisual: {
-      cut: "peplum",
-      color: "#18181A",
-      beltColor: "#6B4229",
-    },
-    bottomVisual: {
-      cut: "midi_skirt",
-      color: "#141416",
-    },
-  },
-  "HN-13": {
+  "HN-02": {
     category: "top",
-    shortName: "Молочный кардиган-поло",
-    swatchColor: "#EFECE4",
+    shortName: "Серый кардиган с воланом",
+    swatchColor: "#989A9F",
     topVisual: {
-      cut: "cardigan_polo",
-      color: "#EFECE4",
-      secondaryColor: "#DDD8CC",
-      buttonColor: "#2C2826",
+      cut: "ruffle_cardigan",
+      color: "#989A9F",
+      secondaryColor: "#85878C",
+      pattern: "ribbed",
+      buttonColor: "#F2EFE9",
     },
   },
-  "HN-14": {
+  "HN-03": {
     category: "top",
-    shortName: "Свитшот-реглан эспрессо",
-    swatchColor: "#4C342B",
+    shortName: "Шоколадная майка в рубчик",
+    swatchColor: "#4E342A",
     topVisual: {
-      cut: "raglan",
-      color: "#EFECE5",
-      secondaryColor: "#4C342B",
-    },
-  },
-  "HN-15": {
-    category: "bottom",
-    shortName: "Чёрные брюки палаццо",
-    swatchColor: "#19191B",
-    bottomVisual: {
-      cut: "palazzo",
-      color: "#19191B",
-    },
-  },
-  "HN-16": {
-    category: "top",
-    shortName: "Оливковый джемпер",
-    swatchColor: "#646850",
-    topVisual: {
-      cut: "longsleeve",
-      color: "#646850",
+      cut: "tank_top",
+      color: "#4E342A",
       pattern: "ribbed",
     },
   },
-  "HN-17": {
+  "HN-04": {
     category: "top",
-    shortName: "Кремовый топ с драпировкой",
-    swatchColor: "#F2ECE0",
+    shortName: "Шоколадный кардиган",
+    swatchColor: "#3A261E",
     topVisual: {
-      cut: "draped_top",
-      color: "#F2ECE0",
-      secondaryColor: "#DFD7C8",
+      cut: "cardigan_buttons",
+      color: "#3A261E",
+      secondaryColor: "#2C1C16",
+      buttonColor: "#241611",
     },
   },
-  "HN-18": {
-    category: "top",
-    shortName: "Оливковая блуза с открытыми плечами",
-    swatchColor: "#5E6348",
-    topVisual: {
-      cut: "offshoulder",
-      color: "#5E6348",
-      secondaryColor: "#4C513A",
-    },
-  },
-  "HN-19": {
-    category: "set",
-    shortName: "Песочный комплект с кюлотами",
-    swatchColor: "#C5B9A3",
-    topVisual: {
-      cut: "cowl_knit",
-      color: "#C5B9A3",
-    },
-    bottomVisual: {
-      cut: "culottes",
-      color: "#B4A68E",
-      beltColor: "#6F5A46",
-    },
-  },
-  "HN-20": {
-    category: "top",
-    shortName: "Белый лонгслив открытые плечи",
-    swatchColor: "#F7F6F2",
-    topVisual: {
-      cut: "offshoulder",
-      color: "#F7F6F2",
-      secondaryColor: "#E5E2DA",
-    },
-  },
-  "HN-21": {
-    category: "set",
-    shortName: "Чёрный сет с чокером",
-    swatchColor: "#141416",
-    topVisual: {
-      cut: "choker_blouse",
-      color: "#18181B",
-    },
-    bottomVisual: {
-      cut: "palazzo",
-      color: "#121214",
-    },
-  },
-  "HN-22": {
-    category: "set",
-    shortName: "Чёрный комплект с вырезом",
-    swatchColor: "#1D1D20",
-    topVisual: {
-      cut: "cutout_top",
-      color: "#1F1F22",
-    },
+  "HN-05": {
+    category: "bottom",
+    shortName: "Чёрные широкие джинсы",
+    swatchColor: "#222326",
     bottomVisual: {
       cut: "wide_trousers",
-      color: "#19191C",
+      color: "#222326",
     },
   },
-  "HN-23": {
-    category: "top",
-    shortName: "Белая асимметричная рубашка",
-    swatchColor: "#F8F8F6",
-    topVisual: {
-      cut: "asymmetric",
-      color: "#F8F8F6",
-      beltColor: "#1B1B1D",
+  "HN-06": {
+    category: "bottom",
+    shortName: "Графитовые джинсы с ремнём",
+    swatchColor: "#3D4045",
+    bottomVisual: {
+      cut: "wide_trousers",
+      color: "#3D4045",
+      beltColor: "#141416",
     },
   },
-  "HN-24": {
-    category: "top",
-    shortName: "Синяя блуза в клетку",
-    swatchColor: "#233046",
-    topVisual: {
-      cut: "offshoulder",
-      color: "#233046",
-      secondaryColor: "#4C6082",
-      pattern: "plaid",
+  "HN-07": {
+    category: "bottom",
+    shortName: "Бежевые брюки со складками",
+    swatchColor: "#DDD3C1",
+    bottomVisual: {
+      cut: "palazzo",
+      color: "#DDD3C1",
+    },
+  },
+  "HN-08": {
+    category: "bottom",
+    shortName: "Светло-голубые джинсы",
+    swatchColor: "#7593B5",
+    bottomVisual: {
+      cut: "straight_jeans",
+      color: "#7593B5",
+    },
+  },
+  "HN-09": {
+    category: "bottom",
+    shortName: "Молочная мини-юбка",
+    swatchColor: "#F1ECE2",
+    bottomVisual: {
+      cut: "mini_skirt",
+      color: "#F1ECE2",
     },
   },
 };
 
-/**
- * Extra matching studio bottoms so customers can mix & match any top with
- * trousers, jeans, cargo pants, or a skirt on the doll.
- */
-const STUDIO_EXTRA_BOTTOMS: DollGarmentItem[] = [
-  {
-    id: "studio-bottom-beige-cargo",
-    sku: "HN-B1",
-    name: "Бежевые широкие карго",
-    shortName: "Бежевые карго",
-    category: "bottom",
-    priceUzs: 460000,
-    swatchColor: "#C5B49A",
-    imageUrl: "/images/products/hn-01.jpg",
-    product: null,
-    bottomVisual: {
-      cut: "cargo_wide",
-      color: "#C5B49A",
-      beltColor: "#4A3228",
-    },
-  },
-  {
-    id: "studio-bottom-choco-wide",
-    sku: "HN-B2",
-    name: "Шоколадные прямые брюки",
-    shortName: "Шоколадные брюки",
-    category: "bottom",
-    priceUzs: 490000,
-    swatchColor: "#3E2C24",
-    imageUrl: "/images/products/hn-02.jpg",
-    product: null,
-    bottomVisual: {
-      cut: "wide_trousers",
-      color: "#3E2C24",
-    },
-  },
-  {
-    id: "studio-bottom-denim",
-    sku: "HN-B3",
-    name: "Прямые голубые джинсы",
-    shortName: "Прямые джинсы",
-    category: "bottom",
-    priceUzs: 520000,
-    swatchColor: "#5C7594",
-    imageUrl: "/images/products/hn-04.jpg",
-    product: null,
-    bottomVisual: {
-      cut: "straight_jeans",
-      color: "#5C7594",
-      beltColor: "#222224",
-    },
-  },
-  {
-    id: "studio-bottom-grey-wide",
-    sku: "HN-B4",
-    name: "Графитовые широкие брюки",
-    shortName: "Графитовые брюки",
-    category: "bottom",
-    priceUzs: 480000,
-    swatchColor: "#3D4044",
-    imageUrl: "/images/products/hn-05.jpg",
-    product: null,
-    bottomVisual: {
-      cut: "wide_trousers",
-      color: "#3D4044",
-    },
-  },
-  {
-    id: "studio-bottom-midi-skirt",
-    sku: "HN-B5",
-    name: "Чёрная прямая юбка миди",
-    shortName: "Юбка миди",
-    category: "bottom",
-    priceUzs: 410000,
-    swatchColor: "#19191C",
-    imageUrl: "/images/products/hn-12.jpg",
-    product: null,
-    bottomVisual: {
-      cut: "midi_skirt",
-      color: "#19191C",
-    },
-  },
-];
-
-/**
- * Curated minimal footwear items so customers can complete the look on the doll.
- */
 export const STUDIO_SHOES: DollGarmentItem[] = [
   {
     id: "shoe-tall-boots",
@@ -539,8 +266,9 @@ function fallbackCategoryFromProduct(
   product: Product
 ): Exclude<DollCategory, "shoes"> {
   if (product.category === "Верхняя одежда") return "outerwear";
-  if (product.category === "Брюки") return "bottom";
-  if (product.category === "Костюмы и комплекты") return "set";
+  if (product.category === "Брюки" || product.category === "Юбки") {
+    return "bottom";
+  }
   return "top";
 }
 
@@ -576,29 +304,17 @@ export function buildDollWardrobe(products: Product[]): DollGarmentItem[] {
       swatchColor: "#262628",
       product,
       topVisual:
-        cat === "top" || cat === "set"
-          ? { cut: "longsleeve", color: "#262628" }
-          : undefined,
+        cat === "top" ? { cut: "longsleeve", color: "#262628" } : undefined,
       bottomVisual:
-        cat === "bottom" || cat === "set"
+        cat === "bottom"
           ? { cut: "wide_trousers", color: "#1C1C1E" }
           : undefined,
       outerwearVisual:
         cat === "outerwear"
-          ? { cut: "cropped_fur_jacket", color: "#1B1B1D", isLeather: true }
+          ? { cut: "utility_jacket", color: "#C8B89E" }
           : undefined,
     };
   });
 
-  // Also link studio extra bottoms to HN-15 or keep them cleanly styled
-  const linkedBottoms = STUDIO_EXTRA_BOTTOMS.map((item) => {
-    const fallbackTrousers = products.find((p) => p.sku === "HN-15") ?? null;
-    return {
-      ...item,
-      // Keep product null so cart only charges real catalog items unless chosen from real catalog
-      product: item.sku === "HN-15" ? fallbackTrousers : null,
-    };
-  });
-
-  return [...fromCatalog, ...linkedBottoms, ...STUDIO_SHOES];
+  return [...fromCatalog, ...STUDIO_SHOES];
 }

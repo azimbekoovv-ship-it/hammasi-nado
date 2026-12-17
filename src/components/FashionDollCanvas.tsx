@@ -58,6 +58,7 @@ export function FashionDollCanvas({
 
   const bottomCoversBoots =
     bottom &&
+    bottom.cut !== "mini_skirt" &&
     bottom.cut !== "midi_skirt" &&
     bottom.cut !== "maxi_skirt" &&
     bottom.cut !== "culottes";
@@ -514,6 +515,24 @@ function MannequinBottomLayer({
 }) {
   const { cut, color, beltColor } = spec;
 
+  if (cut === "mini_skirt") {
+    const d =
+      "M144 256 L216 256 C228 286 235 318 238 378 Q180 388 122 378 C125 318 132 286 144 256 Z";
+    return (
+      <g>
+        <path d={d} fill={color} stroke="#000000" strokeOpacity="0.14" strokeWidth="0.9" />
+        <path d={d} fill={`url(#${volumeId})`} />
+        <rect x="143" y="256" width="74" height="14" fill={color} stroke="#000000" strokeOpacity="0.12" strokeWidth="0.7" />
+        {!isBack && (
+          <>
+            <circle cx="180" cy="263" r="3" fill={color} stroke="#000000" strokeOpacity="0.25" strokeWidth="0.8" />
+            <line x1="180" y1="270" x2="180" y2="334" stroke="#000000" strokeOpacity="0.14" strokeWidth="0.9" />
+          </>
+        )}
+      </g>
+    );
+  }
+
   if (cut === "midi_skirt" || cut === "maxi_skirt") {
     const bottomY = cut === "maxi_skirt" ? 582 : 504;
     const spread = cut === "maxi_skirt" ? 54 : 46;
@@ -632,6 +651,58 @@ function MannequinTopLayer({
   const leftSleeveClose = !isBack
     ? "L138 192 C124 206 109 224 100 232 C108 244 118 260 127 273 L114 286 C100 268 83 246 74 232 C85 212 106 174 122 158 C134 152 148 150 162 148 Z"
     : "L134 194 C130 214 126 252 123 320 L106 320 C108 246 111 198 116 174 C121 156 136 152 162 148 Z";
+
+  if (cut === "tank_top") {
+    const tankD = isBack
+      ? "M154 150 L165 150 Q180 164 195 150 L206 150 C208 168 214 184 220 198 L216 268 L144 268 L140 198 C146 184 152 168 154 150 Z"
+      : "M154 150 L166 150 Q180 176 194 150 L206 150 C208 170 214 186 221 198 L216 268 L144 268 L139 198 C146 186 152 170 154 150 Z";
+    return (
+      <g>
+        <path d={tankD} fill={fillRef} stroke="#000000" strokeOpacity="0.14" strokeWidth="0.9" />
+        <path d={tankD} fill={`url(#${volumeId})`} />
+        <path
+          d="M150 236 Q180 241 210 236 M148 250 Q180 255 212 250"
+          fill="none"
+          stroke="#000000"
+          strokeOpacity="0.14"
+          strokeWidth="0.9"
+        />
+      </g>
+    );
+  }
+
+  if (cut === "ruffle_cardigan") {
+    const d = `M160 148 Q180 ${isBack ? 152 : 186} 200 148 ${rightSleeve} L218 268 L142 268 ${leftSleeveClose}`;
+    return (
+      <g>
+        <path d={d} fill={fillRef} stroke="#000000" strokeOpacity="0.14" strokeWidth="0.9" />
+        <path d={d} fill={`url(#${volumeId})`} />
+        {!isBack && (
+          <g>
+            {/* Sculpted asymmetric knit ruffle collar */}
+            <path
+              d="M150 148 C144 162 152 176 164 182 C168 192 174 202 180 208 C176 190 172 172 164 152 Z"
+              fill={secondaryColor ?? color}
+              stroke="#000000"
+              strokeOpacity="0.16"
+              strokeWidth="0.8"
+            />
+            <path
+              d="M210 148 C216 162 208 176 196 182 C192 190 186 196 180 200 C184 186 188 172 196 152 Z"
+              fill={secondaryColor ?? color}
+              stroke="#000000"
+              strokeOpacity="0.16"
+              strokeWidth="0.8"
+            />
+            <line x1="180" y1="186" x2="180" y2="268" stroke="#000000" strokeOpacity="0.18" strokeWidth="1" />
+            {[194, 212, 230, 248].map((cy) => (
+              <circle key={cy} cx="180" cy={cy} r="2.4" fill={buttonColor ?? "#F2EFE9"} stroke="#000000" strokeOpacity="0.15" strokeWidth="0.5" />
+            ))}
+          </g>
+        )}
+      </g>
+    );
+  }
 
   if (cut === "vest_shirt") {
     const shirtD = `M162 148 L198 148 ${rightSleeve} L218 272 L142 272 ${leftSleeveClose}`;
@@ -820,6 +891,19 @@ function MannequinOuterwearLayer({
       <path d={rightPanelD} fill={color} stroke="#000000" strokeOpacity="0.22" strokeWidth="0.9" />
       <path d={leftPanelD} fill={isLeather ? `url(#${leatherShineId})` : `url(#${volumeId})`} />
       <path d={rightPanelD} fill={isLeather ? `url(#${leatherShineId})` : `url(#${volumeId})`} />
+
+      {cut === "utility_jacket" && (
+        <g>
+          {/* Two structured front flap pockets */}
+          <rect x="142" y="210" width="24" height="36" rx="1.5" fill={color} stroke="#000000" strokeOpacity="0.22" strokeWidth="0.8" />
+          <path d="M142 210 L166 210 L154 220 Z" fill={collarColor ?? color} stroke="#000000" strokeOpacity="0.2" strokeWidth="0.7" />
+          <rect x="194" y="210" width="24" height="36" rx="1.5" fill={color} stroke="#000000" strokeOpacity="0.22" strokeWidth="0.8" />
+          <path d="M194 210 L218 210 L206 220 Z" fill={collarColor ?? color} stroke="#000000" strokeOpacity="0.2" strokeWidth="0.7" />
+          {/* Silver zipper hint */}
+          <line x1="168" y1="166" x2="168" y2={hemY} stroke="#D8D9DC" strokeWidth="1.2" />
+          <line x1="192" y1="166" x2="192" y2={hemY} stroke="#D8D9DC" strokeWidth="1.2" />
+        </g>
+      )}
 
       {cut === "long_fur_parka" && (
         <path

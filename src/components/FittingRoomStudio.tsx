@@ -108,14 +108,14 @@ function FittingRoomInner({
   // Determine initial dressed state cleanly
   const initialDressed = useMemo(() => {
     const defaultTop =
-      wardrobe.find((i) => i.sku === "HN-20") ??
+      wardrobe.find((i) => i.sku === "HN-03") ??
       wardrobe.find((i) => i.category === "top") ??
       null;
     const defaultBottom =
-      wardrobe.find((i) => i.sku === "HN-15") ??
+      wardrobe.find((i) => i.sku === "HN-07") ??
       wardrobe.find((i) => i.category === "bottom") ??
       null;
-    const defaultShoes = STUDIO_SHOES[0] ?? null;
+    const defaultShoes = STUDIO_SHOES[2] ?? STUDIO_SHOES[0] ?? null;
 
     if (!initialProduct) {
       return {
@@ -123,7 +123,6 @@ function FittingRoomInner({
         topId: defaultTop?.id ?? null,
         bottomId: defaultBottom?.id ?? null,
         outerwearId: null as string | null,
-        setId: null as string | null,
         shoesId: defaultShoes?.id ?? null,
       };
     }
@@ -135,18 +134,6 @@ function FittingRoomInner({
         topId: defaultTop?.id ?? null,
         bottomId: defaultBottom?.id ?? null,
         outerwearId: null as string | null,
-        setId: null as string | null,
-        shoesId: defaultShoes?.id ?? null,
-      };
-    }
-
-    if (matched.category === "set") {
-      return {
-        tab: "set" as DollCategory,
-        topId: null,
-        bottomId: null,
-        outerwearId: null,
-        setId: matched.id,
         shoesId: defaultShoes?.id ?? null,
       };
     }
@@ -157,7 +144,6 @@ function FittingRoomInner({
         topId: defaultTop?.id ?? null,
         bottomId: defaultBottom?.id ?? null,
         outerwearId: matched.id,
-        setId: null,
         shoesId: defaultShoes?.id ?? null,
       };
     }
@@ -168,7 +154,6 @@ function FittingRoomInner({
         topId: defaultTop?.id ?? null,
         bottomId: matched.id,
         outerwearId: null,
-        setId: null,
         shoesId: defaultShoes?.id ?? null,
       };
     }
@@ -178,7 +163,6 @@ function FittingRoomInner({
       topId: matched.id,
       bottomId: defaultBottom?.id ?? null,
       outerwearId: null,
-      setId: null,
       shoesId: defaultShoes?.id ?? null,
     };
   }, [initialProduct, wardrobe]);
@@ -192,9 +176,6 @@ function FittingRoomInner({
   );
   const [equippedOuterwearId, setEquippedOuterwearId] = useState<string | null>(
     initialDressed.outerwearId
-  );
-  const [equippedSetId, setEquippedSetId] = useState<string | null>(
-    initialDressed.setId
   );
   const [equippedShoesId, setEquippedShoesId] = useState<string | null>(
     initialDressed.shoesId
@@ -212,7 +193,6 @@ function FittingRoomInner({
     return map;
   }, [wardrobe]);
 
-  const activeSet = equippedSetId ? byId.get(equippedSetId) ?? null : null;
   const activeTop = equippedTopId ? byId.get(equippedTopId) ?? null : null;
   const activeBottom = equippedBottomId
     ? byId.get(equippedBottomId) ?? null
@@ -224,27 +204,25 @@ function FittingRoomInner({
     ? byId.get(equippedShoesId) ?? null
     : null;
 
-  // Visual layers rendered onto the doll (set supplies both top & bottom unless overridden)
-  const dollTopSpec = activeTop?.topVisual ?? activeSet?.topVisual ?? null;
-  const dollTopKey = activeTop?.id ?? activeSet?.id;
-  const dollBottomSpec =
-    activeBottom?.bottomVisual ?? activeSet?.bottomVisual ?? null;
-  const dollBottomKey = activeBottom?.id ?? activeSet?.id;
+  const dollTopSpec = activeTop?.topVisual ?? null;
+  const dollTopKey = activeTop?.id;
+  const dollBottomSpec = activeBottom?.bottomVisual ?? null;
+  const dollBottomKey = activeBottom?.id;
   const dollOuterwearSpec = activeOuterwear?.outerwearVisual ?? null;
   const dollShoesSpec = activeShoes?.shoeVisual ?? null;
 
-  // Unique real store products currently worn on the doll (for cart & total price)
+  // Unique real store products currently worn on the mannequin (for cart & total price)
   const dressedStoreProducts = useMemo(() => {
     const seen = new Set<number>();
     const list: Product[] = [];
-    for (const item of [activeOuterwear, activeSet, activeTop, activeBottom]) {
+    for (const item of [activeOuterwear, activeTop, activeBottom]) {
       if (item?.product && !seen.has(item.product.id)) {
         seen.add(item.product.id);
         list.push(item.product);
       }
     }
     return list;
-  }, [activeOuterwear, activeSet, activeTop, activeBottom]);
+  }, [activeOuterwear, activeTop, activeBottom]);
 
   const lookTotalUzs = useMemo(
     () => dressedStoreProducts.reduce((sum, p) => sum + p.priceUzs, 0),
@@ -260,31 +238,17 @@ function FittingRoomInner({
     if (item.category === "top") return equippedTopId === item.id;
     if (item.category === "bottom") return equippedBottomId === item.id;
     if (item.category === "outerwear") return equippedOuterwearId === item.id;
-    if (item.category === "set") return equippedSetId === item.id;
     return equippedShoesId === item.id;
   };
 
   const handleToggleItem = (item: DollGarmentItem) => {
     setAiNote(null);
-    if (item.category === "set") {
-      if (equippedSetId === item.id) {
-        setEquippedSetId(null);
-      } else {
-        setEquippedSetId(item.id);
-        setEquippedTopId(null);
-        setEquippedBottomId(null);
-      }
-      return;
-    }
-
     if (item.category === "top") {
-      setEquippedSetId(null);
       setEquippedTopId((prev) => (prev === item.id ? null : item.id));
       return;
     }
 
     if (item.category === "bottom") {
-      setEquippedSetId(null);
       setEquippedBottomId((prev) => (prev === item.id ? null : item.id));
       return;
     }
@@ -301,7 +265,6 @@ function FittingRoomInner({
     setEquippedTopId(null);
     setEquippedBottomId(null);
     setEquippedOuterwearId(null);
-    setEquippedSetId(null);
     setEquippedShoesId(null);
     setAiNote(null);
   };
@@ -312,7 +275,6 @@ function FittingRoomInner({
       const res = await fetch("/api/stylist-look", { method: "POST" });
       const data = await res.json();
       if (res.ok) {
-        setEquippedSetId(null);
         setEquippedTopId(data.topId ?? null);
         setEquippedBottomId(data.bottomId ?? null);
         setEquippedOuterwearId(data.outerwearId ?? null);
@@ -350,29 +312,18 @@ function FittingRoomInner({
       item: activeOuterwear,
       onClear: () => setEquippedOuterwearId(null),
     },
-    ...(activeSet
-      ? [
-          {
-            label: "Комплект",
-            category: "set" as DollCategory,
-            item: activeSet,
-            onClear: () => setEquippedSetId(null),
-          },
-        ]
-      : [
-          {
-            label: "Верх",
-            category: "top" as DollCategory,
-            item: activeTop,
-            onClear: () => setEquippedTopId(null),
-          },
-          {
-            label: "Низ",
-            category: "bottom" as DollCategory,
-            item: activeBottom,
-            onClear: () => setEquippedBottomId(null),
-          },
-        ]),
+    {
+      label: "Верх",
+      category: "top",
+      item: activeTop,
+      onClear: () => setEquippedTopId(null),
+    },
+    {
+      label: "Низ",
+      category: "bottom",
+      item: activeBottom,
+      onClear: () => setEquippedBottomId(null),
+    },
     {
       label: "Обувь",
       category: "shoes",
@@ -382,7 +333,7 @@ function FittingRoomInner({
   ];
 
   const hasAnyItem = Boolean(
-    activeTop || activeBottom || activeOuterwear || activeSet || activeShoes
+    activeTop || activeBottom || activeOuterwear || activeShoes
   );
 
   return (
