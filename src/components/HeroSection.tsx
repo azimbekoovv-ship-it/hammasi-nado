@@ -111,9 +111,9 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
         <div className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center overflow-hidden">
           <img
             data-hero-model
-            src="/images/hero-female-cutout.png"
+            src="/images/hero-muse-cutout.png"
             alt={`Модель в женской коллекции ${content.brand_name}`}
-            className="h-[84%] max-h-[700px] w-auto object-contain object-bottom sm:h-[90%] lg:h-[94%]"
+            className="h-[88%] max-h-[720px] w-auto object-contain object-bottom sm:h-[92%] lg:h-[96%]"
           />
         </div>
 

@@ -89,19 +89,13 @@ export function LookbookSection({ content, onAskSize }: LookbookSectionProps) {
 
         <div
           data-atelier-block
-          className="relative h-[420px] w-full overflow-hidden bg-[#d6d6d6] sm:h-[480px] lg:col-span-6 lg:h-[540px]"
+          className="relative flex h-[420px] w-full items-end justify-center overflow-hidden bg-[#d6d6d6] sm:h-[480px] lg:col-span-6 lg:h-[540px]"
         >
           <img
-            src="/images/editorial-female-portrait.jpg"
+            src="/images/hero-muse-cutout.png"
             alt={`Женская коллекция ${content.brand_name}`}
             loading="lazy"
-            style={{
-              WebkitMaskImage:
-                "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
-              maskImage:
-                "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
-            }}
-            className="h-full w-full object-contain object-bottom"
+            className="h-[95%] w-auto max-w-none object-contain object-bottom"
           />
         </div>
       </div>
