@@ -15,7 +15,6 @@ import {
   ALL_PRELOAD_URLS,
   BASE_MANNEQUIN_FULL_URL,
   BASE_MANNEQUIN_NO_LEGGINGS_URL,
-  FITTING_ROOM_BG_URL,
   FITTING_TABS,
   FOREGROUND_ARMS_LAYER_URL,
   getLayerBySku,
@@ -376,26 +375,90 @@ function FittingRoomInner({
           data-testid="fitting-room-stage"
           className="relative flex min-h-[640px] flex-col items-center justify-end overflow-hidden rounded-[16px] border border-black/10 bg-[#eceae7] lg:col-span-5 lg:min-h-0"
         >
-          {/* FITTING ROOM BACKGROUND */}
+          {/* CLEAN FRONT-FACING BOUTIQUE FITTING ROOM BACKGROUND (inspired by reference: white vaulted arch, subtle mirror left, sheer curtain right) */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
           >
-            <img
-              src={FITTING_ROOM_BG_URL}
-              alt=""
-              className="h-full w-full scale-[1.03] object-cover object-center blur-[1.5px]"
-            />
-            {/* Calm bright studio daylight center so the mannequin & garments pop cleanly */}
+            {/* Soft Warm White Vaulted Plaster Wall */}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 52% 82% at 50% 48%, rgba(250,249,247,0.72) 0%, rgba(246,244,241,0.34) 58%, rgba(20,14,16,0.16) 100%)",
+                  "radial-gradient(ellipse 76% 62% at 50% 24%, #fbfaf8 0%, #f1efec 52%, #e3dfd9 100%)",
               }}
             />
-            {/* Realistic soft contact shadow directly under her white socks */}
-            <div className="absolute bottom-[54px] left-1/2 h-[20px] w-[190px] -translate-x-1/2 rounded-full bg-[#1a1315]/28 blur-[8px]" />
+
+            {/* Soft Vaulted Ceiling Shadow Arc at Very Top */}
+            <div
+              className="absolute inset-x-0 top-0 h-[14%]"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(165,156,148,0.22) 0%, transparent 100%)",
+              }}
+            />
+
+            {/* Symmetric Recessed White Arch Behind Mannequin (Clean Calm Center) */}
+            <div
+              className="absolute left-1/2 top-[28px] h-[78%] w-[64%] max-w-[330px] -translate-x-1/2 rounded-t-[165px] border border-[#2c2526]/10"
+              style={{
+                background:
+                  "linear-gradient(180deg, #f8f6f3 0%, #ffffff 42%, #f4f1ed 100%)",
+                boxShadow: "inset 0 12px 34px rgba(107,29,42,0.06)",
+              }}
+            />
+
+            {/* Subtle Floral Oxblood / Berry Botanical Glow Framing Outer Arch Edges (Zero Clutter Behind Hair) */}
+            <div
+              className="absolute -left-[4%] top-[8%] h-[62%] w-[24%] rounded-full opacity-35 blur-[28px]"
+              style={{
+                background:
+                  "radial-gradient(circle, #9e1b46 0%, #6b1d2a 55%, transparent 100%)",
+              }}
+            />
+            <div
+              className="absolute -right-[4%] top-[12%] h-[42%] w-[18%] rounded-full opacity-18 blur-[24px]"
+              style={{
+                background:
+                  "radial-gradient(circle, #9e1b46 0%, transparent 75%)",
+              }}
+            />
+
+            {/* Slim Black-Framed Arched Floor Mirror Neatly Tucked on Far Left */}
+            <div
+              className="absolute bottom-[13%] left-[5%] h-[46%] w-[19%] max-w-[96px] rounded-t-[54px] border-[2px] border-[#1f1c1d]/75 shadow-[4px_10px_22px_rgba(0,0,0,0.08)]"
+              style={{
+                background:
+                  "linear-gradient(145deg, rgba(255,255,255,0.92) 0%, rgba(235,232,229,0.72) 55%, rgba(255,255,255,0.88) 100%)",
+              }}
+            >
+              <div className="absolute inset-x-[18%] top-[14%] h-[28%] -skew-y-12 bg-white/55 blur-[4px]" />
+            </div>
+
+            {/* Airy Floor-to-Ceiling Sheer White Curtains on Far Right */}
+            <div
+              className="absolute inset-y-0 right-0 w-[19%] opacity-90"
+              style={{
+                background:
+                  "repeating-linear-gradient(90deg, rgba(255,255,255,0.68) 0px, rgba(255,255,255,0.92) 12px, rgba(226,222,218,0.48) 22px, rgba(255,255,255,0.85) 34px)",
+                maskImage: "linear-gradient(270deg, black 55%, transparent 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(270deg, black 55%, transparent 100%)",
+              }}
+            />
+
+            {/* Level Pale Limestone Showroom Floor Plane + Clean Baseboard */}
+            <div className="absolute inset-x-0 bottom-[16.5%] h-[6px] border-t border-black/[0.06] bg-[#ebe7e1]" />
+            <div
+              className="absolute inset-x-0 bottom-0 h-[16.5%]"
+              style={{
+                background:
+                  "linear-gradient(180deg, #e5e1db 0%, #eeebe6 45%, #e2ddd7 100%)",
+              }}
+            />
+
+            {/* Soft Contact Shadow Directly Under Her White Socks */}
+            <div className="absolute bottom-[50px] left-1/2 h-[18px] w-[184px] -translate-x-1/2 rounded-full bg-[#1f191b]/24 blur-[7px]" />
           </div>
 
           {/* Floating Top Pill + Reset */}
