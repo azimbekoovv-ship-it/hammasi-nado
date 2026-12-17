@@ -1,36 +1,26 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
-import { buildDollWardrobe, STUDIO_SHOES } from "@/lib/doll-wardrobe";
-import { listProducts } from "@/lib/repository";
+import { MODEL_LOOKS } from "@/lib/model-looks";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
-    const products = (await listProducts()).filter((p) => p.inStock);
-    if (products.length === 0) {
-      return NextResponse.json({ error: "Каталог пуст" }, { status: 404 });
+    let currentLookId: string | undefined;
+    try {
+      const body = (await request.json()) as { currentLookId?: string };
+      currentLookId = body?.currentLookId;
+    } catch {
+      // Empty body is fine
     }
 
-    const wardrobe = buildDollWardrobe(products);
-    const tops = wardrobe.filter((w) => w.category === "top");
-    const bottoms = wardrobe.filter((w) => w.category === "bottom");
-    const outerwears = wardrobe.filter((w) => w.category === "outerwear");
+    // Only pick from shoppable real looks (looks that have catalog items)
+    const shoppable = MODEL_LOOKS.filter((l) => l.skus.length > 0);
+    const pool = shoppable.filter((l) => l.id !== currentLookId);
+    const candidates = pool.length > 0 ? pool : shoppable;
 
-    // Instant curated fallback outfit
-    let topId: string | null =
-      tops[Math.floor(Math.random() * Math.max(1, tops.length))]?.id ?? null;
-    let bottomId: string | null =
-      bottoms[Math.floor(Math.random() * Math.max(1, bottoms.length))]?.id ??
-      null;
-    let outerwearId: string | null =
-      outerwears[Math.floor(Math.random() * Math.max(1, outerwears.length))]
-        ?.id ?? null;
-    let shoesId: string | null =
-      STUDIO_SHOES[Math.floor(Math.random() * STUDIO_SHOES.length)]?.id ??
-      STUDIO_SHOES[0].id;
-    let note =
-      "Собранный городской образ Hammasi Nado: базовый верх, свободный низ и акцентный верхний слой.";
+    let chosen = candidates[Math.floor(Math.random() * candidates.length)] ?? MODEL_LOOKS[0];
+    let note = chosen.stylingTip;
     let source: "gemini" | "curated" = "curated";
 
     const apiKey =
@@ -42,66 +32,42 @@ export async function POST() {
         const model =
           process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
 
-        const wardrobeText = [
-          "ВЕРХ: " + tops.map((i) => `${i.id}=${i.shortName}`).join(", "),
-          "НИЗ: " + bottoms.map((i) => `${i.id}=${i.shortName}`).join(", "),
-          "ВЕРХНЯЯ: " +
-            outerwears.map((i) => `${i.id}=${i.shortName}`).join(", "),
-          "ОБУВЬ: " +
-            STUDIO_SHOES.map((i) => `${i.id}=${i.shortName}`).join(", "),
-        ].join("\n");
+        const looksSummary = candidates
+          .map(
+            (l) =>
+              `${l.id} | ${l.title} | настроение: ${l.mood} | артикулы: ${l.skus.join(", ")}`
+          )
+          .join("\n");
 
         const interaction = await ai.interactions.create({
           model,
           system_instruction:
-            'Ты стилист минималистичного бутика Hammasi Nado. Собери один гармоничный образ на куклу-модель из списков ниже. Верни ТОЛЬКО валидный JSON без markdown: {"topId":"...","bottomId":"...","outerwearId":"... или null","shoesId":"...","note":"1 короткое предложение на русском без эмодзи и восклицательных знаков."}',
-          input: `Подбери стильное сочетание по цвету и силуэту:\n${wardrobeText}`,
+            'Ты стилист женского бутика Hammasi Nado (Ташкент). Выбери один из готовых образов ниже и напиши 1 лаконичный совет стилиста на русском (без эмодзи и восклицательных знаков). Верни ТОЛЬКО JSON: {"lookId":"look-01","note":"..."}',
+          input: `Выбери образ:\n${looksSummary}`,
           store: false,
         });
 
         const raw = interaction.output_text?.trim() ?? "";
-        const jsonMatch = raw.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          const obj = JSON.parse(jsonMatch[0]) as {
-            topId?: string | null;
-            bottomId?: string | null;
-            outerwearId?: string | null;
-            shoesId?: string | null;
+        const match = raw.match(/\{[\s\S]*\}/);
+        if (match) {
+          const parsed = JSON.parse(match[0]) as {
+            lookId?: string;
             note?: string;
           };
-
-          if (obj.topId && tops.some((t) => t.id === obj.topId)) {
-            topId = obj.topId;
-          }
-          if (obj.bottomId && bottoms.some((b) => b.id === obj.bottomId)) {
-            bottomId = obj.bottomId;
-          }
-          if (obj.outerwearId === null) {
-            outerwearId = null;
-          } else if (
-            obj.outerwearId &&
-            outerwears.some((o) => o.id === obj.outerwearId)
-          ) {
-            outerwearId = obj.outerwearId;
-          }
-          if (obj.shoesId && STUDIO_SHOES.some((s) => s.id === obj.shoesId)) {
-            shoesId = obj.shoesId;
-          }
-          if (obj.note && obj.note.trim().length > 8) {
-            note = obj.note.trim();
+          const found = candidates.find((l) => l.id === parsed.lookId);
+          if (found) chosen = found;
+          if (parsed.note && parsed.note.trim().length > 8) {
+            note = parsed.note.trim();
           }
           source = "gemini";
         }
       } catch (err) {
-        console.error("Stylist AI fallback used:", err);
+        console.error("Stylist look Gemini fallback:", err);
       }
     }
 
     return NextResponse.json({
-      topId,
-      bottomId,
-      outerwearId,
-      shoesId,
+      lookId: chosen.id,
       note,
       source,
     });
