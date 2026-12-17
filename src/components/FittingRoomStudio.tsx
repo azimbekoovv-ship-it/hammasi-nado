@@ -176,10 +176,15 @@ function FittingRoomInner({
     [selectedToBuy]
   );
 
+  const tryableProducts = useMemo(
+    () => products.filter((p) => getViewsForSku(p.sku).length > 0),
+    [products]
+  );
+
   const visibleProducts = useMemo(() => {
-    if (activeTab === "all") return products;
-    return products.filter((p) => getProductSlot(p) === activeTab);
-  }, [products, activeTab]);
+    if (activeTab === "all") return tryableProducts;
+    return tryableProducts.filter((p) => getProductSlot(p) === activeTab);
+  }, [tryableProducts, activeTab]);
 
   const handleSelectProduct = (product: Product) => {
     const nextLook = findBestLookForClick(product.sku, activeLook);
