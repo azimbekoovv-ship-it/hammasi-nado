@@ -42,8 +42,8 @@ export async function POST(request: Request) {
         const interaction = await ai.interactions.create({
           model,
           system_instruction:
-            'Ты стилист женского бутика Hammasi Nado (Ташкент). Выбери один из готовых образов ниже и напиши 1 лаконичный совет стилиста на русском (без эмодзи и восклицательных знаков). Верни ТОЛЬКО JSON: {"lookId":"look-01","note":"..."}',
-          input: `Выбери образ:\n${looksSummary}`,
+            'Ты стилист женского бутика Hammasi Nado (Ташкент). Выбери одну вещь ниже для примерки на манекене и напиши 1 лаконичный совет стилиста на русском (без эмодзи и восклицательных знаков). Верни ТОЛЬКО JSON: {"lookId":"fit-hn-01","note":"..."}',
+          input: `Выбери вещь для примерки:\n${looksSummary}`,
           store: false,
         });
 

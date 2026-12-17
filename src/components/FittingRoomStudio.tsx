@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   Check,
-  ChevronLeft,
-  ChevronRight,
   RotateCcw,
   ShoppingBag,
   Sparkles,
@@ -22,7 +20,6 @@ import {
   getProductSlot,
   getViewById,
   getViewsForSku,
-  MODEL_LOOKS,
   type FittingFilterTab,
   type ModelLook,
 } from "@/lib/model-looks";
@@ -81,7 +78,7 @@ export function FittingRoomStudio({
           data-testid="fitting-room-modal"
         >
           <FittingRoomInner
-            key={initialProduct?.sku ?? "real-looks-default"}
+            key={initialProduct?.sku ?? "mannequin-360-default"}
             initialProduct={initialProduct}
             brandShortName={brandShortName}
             products={products}
@@ -122,20 +119,16 @@ function FittingRoomInner({
 
   const [activeTab, setActiveTab] = useState<FittingFilterTab>("all");
   const [activeLookId, setActiveLookId] = useState<string>(initialLook.id);
-  const [focusedSku, setFocusedSku] = useState<string | null>(
-    initialProduct?.sku ?? null
-  );
-  const [excludedSkus, setExcludedSkus] = useState<string[]>([]);
   const [selectedSize, setSelectedSize] = useState<string>("M");
   const [aiLoading, setAiLoading] = useState<boolean>(false);
   const [aiNote, setAiNote] = useState<string | null>(null);
   const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
 
-  // Preload all fitting room mannequin cutouts & look photos once opened for instant zero-blink swaps
+  // Preload all transparent 360° mannequin cutouts for instant zero-blink garment swaps
   useEffect(() => {
     for (const view of ALL_FITTING_VIEWS) {
       const preload = new window.Image();
-      preload.src = view.cutoutUrl ?? view.imageUrl;
+      preload.src = view.cutoutUrl;
     }
   }, []);
 
@@ -147,18 +140,6 @@ function FittingRoomInner({
 
   const activeLook = useMemo(() => getViewById(activeLookId), [activeLookId]);
 
-  const activeOutfitIndex = useMemo(
-    () => MODEL_LOOKS.findIndex((l) => l.id === activeLook.id),
-    [activeLook.id]
-  );
-
-  // Alternate views for the currently focused SKU (solo on base model + full outfits)
-  const focusedItemLooks = useMemo(
-    () => (focusedSku ? getViewsForSku(focusedSku) : []),
-    [focusedSku]
-  );
-
-  // Real store products worn in the current real photo
   const wornProducts = useMemo(
     () =>
       activeLook.skus
@@ -167,16 +148,12 @@ function FittingRoomInner({
     [activeLook.skus, productBySku]
   );
 
-  const selectedToBuy = useMemo(
-    () => wornProducts.filter((p) => !excludedSkus.includes(p.sku)),
-    [wornProducts, excludedSkus]
-  );
-
   const lookTotalUzs = useMemo(
-    () => selectedToBuy.reduce((sum, p) => sum + p.priceUzs, 0),
-    [selectedToBuy]
+    () => wornProducts.reduce((sum, p) => sum + p.priceUzs, 0),
+    [wornProducts]
   );
 
+  // Only show items that have real full-body 360° mannequin cutouts
   const tryableProducts = useMemo(
     () => products.filter((p) => getViewsForSku(p.sku).length > 0),
     [products]
@@ -189,37 +166,13 @@ function FittingRoomInner({
 
   const handleSelectProduct = (product: Product) => {
     const nextLook = findBestLookForClick(product.sku, activeLook);
-    setFocusedSku(nextLook.kind === "base" ? null : product.sku);
     setActiveLookId(nextLook.id);
-    setExcludedSkus([]);
     setAiNote(null);
   };
 
   const handleResetToBase = () => {
     setActiveLookId(BASE_MODEL_LOOK.id);
-    setFocusedSku(null);
-    setExcludedSkus([]);
     setAiNote(null);
-  };
-
-  const handleStepLook = (delta: number) => {
-    if (activeOutfitIndex === -1) {
-      const target = delta > 0 ? MODEL_LOOKS[0] : MODEL_LOOKS[MODEL_LOOKS.length - 1];
-      setActiveLookId(target.id);
-    } else {
-      const nextIdx =
-        (activeOutfitIndex + delta + MODEL_LOOKS.length) % MODEL_LOOKS.length;
-      setActiveLookId(MODEL_LOOKS[nextIdx].id);
-    }
-    setFocusedSku(null);
-    setExcludedSkus([]);
-    setAiNote(null);
-  };
-
-  const handleToggleIncludeSku = (sku: string) => {
-    setExcludedSkus((prev) =>
-      prev.includes(sku) ? prev.filter((s) => s !== sku) : [...prev, sku]
-    );
   };
 
   const handleAiStylist = async () => {
@@ -233,8 +186,6 @@ function FittingRoomInner({
       const data = await res.json();
       if (res.ok && data.lookId) {
         setActiveLookId(data.lookId);
-        setFocusedSku(null);
-        setExcludedSkus([]);
         setAiNote(data.note ?? null);
       }
     } finally {
@@ -243,9 +194,9 @@ function FittingRoomInner({
   };
 
   const handleBuyLook = () => {
-    if (selectedToBuy.length === 0) return;
+    if (wornProducts.length === 0) return;
     onAddLookToCart(
-      selectedToBuy.map((product) => ({
+      wornProducts.map((product) => ({
         product,
         size: product.sizes.includes(selectedSize)
           ? selectedSize
@@ -283,7 +234,7 @@ function FittingRoomInner({
             Примерочная
           </h2>
           <span className="hidden text-[12px] text-[#6e6e6e] sm:inline">
-            — реальные образы на модели
+            — манекен 360°
           </span>
         </div>
 
@@ -298,9 +249,9 @@ function FittingRoomInner({
         </button>
       </div>
 
-      {/* 3-Column Studio Body */}
+      {/* 3-Column Minimalist Studio Body */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-4 lg:grid-cols-12 lg:overflow-hidden">
-        {/* LEFT COLUMN: Real Store Garments (4 cols) */}
+        {/* LEFT COLUMN: Selective Garments Ready for 360° Mannequin (4 cols) */}
         <aside className="flex max-h-[440px] flex-col rounded-[16px] border border-black/8 bg-white p-4 lg:col-span-4 lg:max-h-none lg:min-h-0">
           <div className="flex gap-1 overflow-x-auto border-b border-black/8 pb-3">
             {FITTING_TABS.map((tab) => {
@@ -323,10 +274,9 @@ function FittingRoomInner({
             })}
           </div>
 
-          <div className="mt-3 grid min-h-0 flex-1 grid-cols-2 gap-2.5 overflow-y-auto pr-1">
+          <div className="mt-3 grid min-h-0 flex-1 grid-cols-2 content-start gap-2.5 overflow-y-auto pr-1">
             {visibleProducts.map((product) => {
               const isWornNow = activeLook.skus.includes(product.sku);
-              const viewCount = getViewsForSku(product.sku).length;
               return (
                 <button
                   key={product.id}
@@ -346,16 +296,10 @@ function FittingRoomInner({
                       loading="lazy"
                       className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
                     />
-                    {isWornNow ? (
+                    {isWornNow && (
                       <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[#6b1d2a] px-2 py-0.5 text-[10px] font-medium text-white">
-                        На модели
+                        На манекене
                       </span>
-                    ) : (
-                      viewCount > 1 && (
-                        <span className="absolute bottom-1.5 left-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium text-[#0a0a0a]">
-                          {viewCount} вида
-                        </span>
-                      )
                     )}
                   </div>
 
@@ -371,85 +315,26 @@ function FittingRoomInner({
           </div>
         </aside>
 
-        {/* CENTER STAGE: Borderless 360° Interactive Mannequin Turntable (5 cols) */}
+        {/* CENTER STAGE: Pure Borderless 360° Mannequin on Podium (5 cols) */}
         <section className="relative flex min-h-[580px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/8 bg-[#e2e3e5] px-4 py-3.5 lg:col-span-5 lg:min-h-0">
-          {/* Top Bar: Mood + Same-Item Multi-View Switcher (База / Образ 1 / Образ 2) */}
+          {/* Top Bar */}
           <div className="relative z-30 flex w-full items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-[#0a0a0a] backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#6b1d2a]" />
               <span>{activeLook.mood}</span>
             </span>
 
-            {focusedItemLooks.length > 1 ? (
-              <div className="inline-flex rounded-full border border-black/10 bg-white/95 p-0.5 text-[11px] font-semibold">
-                {(() => {
-                  let outfitCounter = 0;
-                  return focusedItemLooks.map((look, idx) => {
-                    const active = look.id === activeLook.id;
-                    const label =
-                      look.kind === "solo"
-                        ? "Манекен"
-                        : `Образ ${++outfitCounter}`;
-                    return (
-                      <button
-                        key={look.id}
-                        type="button"
-                        onClick={() => {
-                          setActiveLookId(look.id);
-                          setExcludedSkus([]);
-                          setAiNote(null);
-                        }}
-                        data-testid={`fitting-variant-${idx + 1}`}
-                        className={`rounded-full px-3 py-0.5 transition-colors ${
-                          active
-                            ? "bg-[#6b1d2a] text-white"
-                            : "text-[#525252] hover:text-[#0a0a0a]"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  });
-                })()}
-              </div>
-            ) : activeOutfitIndex >= 0 ? (
-              <span className="font-mono text-[11px] tabular-nums text-[#404040]">
-                {String(activeOutfitIndex + 1).padStart(2, "0")} /{" "}
-                {String(MODEL_LOOKS.length).padStart(2, "0")}
-              </span>
-            ) : (
-              <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#525252]">
-                360° Студия
-              </span>
-            )}
+            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#525252]">
+              360° Студия
+            </span>
           </div>
 
-          {/* Interactive Borderless 360° Turntable Mannequin with Prev/Next Arrows */}
+          {/* Full-Bleed Borderless 360° Mannequin Turntable */}
           <div className="relative -mx-4 my-1 flex min-h-0 w-[calc(100%+2rem)] flex-1 items-center justify-center">
-            <button
-              type="button"
-              onClick={() => handleStepLook(-1)}
-              aria-label="Предыдущий образ"
-              data-testid="fitting-prev-look"
-              className="absolute left-3 z-30 inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
-            >
-              <ChevronLeft className="h-4 w-4" strokeWidth={1.6} />
-            </button>
-
             <MannequinTurntable360 look={activeLook} />
-
-            <button
-              type="button"
-              onClick={() => handleStepLook(1)}
-              aria-label="Следующий образ"
-              data-testid="fitting-next-look"
-              className="absolute right-3 z-30 inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
-            >
-              <ChevronRight className="h-4 w-4" strokeWidth={1.6} />
-            </button>
           </div>
 
-          {/* Bottom Caption + Minimal Controls */}
+          {/* Bottom Caption + Minimal Action Controls */}
           <div className="relative z-30 flex w-full flex-col items-center gap-2 pt-1">
             <p className="max-w-[440px] text-center text-[12px] leading-[1.4] text-[#262626]">
               {aiNote ?? activeLook.stylingTip}
@@ -478,116 +363,57 @@ function FittingRoomInner({
                   <span>Сбросить</span>
                 </button>
               )}
-
-              {/* Minimal Look Strip Dots */}
-              <div className="flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-2 backdrop-blur-sm">
-                {MODEL_LOOKS.map((look, idx) => {
-                  const active = look.id === activeLook.id;
-                  return (
-                    <button
-                      key={look.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveLookId(look.id);
-                        setFocusedSku(null);
-                        setExcludedSkus([]);
-                        setAiNote(null);
-                      }}
-                      aria-label={`Образ ${idx + 1}: ${look.title}`}
-                      className={`h-2 rounded-full transition-all duration-200 ${
-                        active
-                          ? "w-5 bg-[#6b1d2a]"
-                          : "w-2 bg-black/25 hover:bg-black/50"
-                      }`}
-                    />
-                  );
-                })}
-              </div>
             </div>
           </div>
         </section>
 
-        {/* RIGHT COLUMN: Shop The Real Look (3 cols) */}
+        {/* RIGHT COLUMN: Shop Selected Garment (3 cols) */}
         <aside className="flex flex-col justify-between rounded-[16px] border border-black/8 bg-white p-5 lg:col-span-3">
           <div>
             <p className="font-display text-[12px] font-extrabold uppercase tracking-[0.14em] text-[#0a0a0a]">
-              На модели
+              На манекене
             </p>
             <p className="mt-1 text-[12px] text-[#6e6e6e]">
               {activeLook.title}
             </p>
 
-            {/* Real Store Items in This Look */}
             <div className="mt-4 space-y-2.5">
               {activeLook.kind === "base" && (
                 <div className="rounded-[10px] border border-dashed border-black/15 bg-[#fafafa] px-3.5 py-4 text-[12px] leading-[1.5] text-[#525252]">
-                  Сейчас на модели базовая одежда (чёрная майка, леггинсы и белые носки). Нажмите на любую вещь слева, чтобы примерить её.
+                  Сейчас на манекене базовая одежда (чёрная майка, леггинсы и белые носки). Нажмите на любую вещь слева, чтобы примерить её.
                 </div>
               )}
 
-              {wornProducts.map((product) => {
-                const included = !excludedSkus.includes(product.sku);
-                return (
-                  <div
-                    key={product.id}
-                    className={`flex items-center gap-2.5 rounded-[10px] border p-2 transition-colors ${
-                      included
-                        ? "border-black/12 bg-[#fafafa]"
-                        : "border-black/8 bg-white opacity-55"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => handleToggleIncludeSku(product.sku)}
-                      aria-label={
-                        included
-                          ? `Убрать из покупки: ${product.name}`
-                          : `Добавить в покупку: ${product.name}`
-                      }
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors ${
-                        included
-                          ? "border-[#6b1d2a] bg-[#6b1d2a] text-white"
-                          : "border-black/25 bg-white"
-                      }`}
-                    >
-                      {included && <Check className="h-3 w-3" strokeWidth={2.5} />}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onSelectProductDetail(product);
-                      }}
-                      className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
-                    >
-                      <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        className="h-12 w-10 shrink-0 rounded-[6px] object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="font-mono text-[10px] text-[#6b1d2a]">
-                          {product.sku}
-                        </p>
-                        <p className="truncate text-[12px] font-medium text-[#0a0a0a]">
-                          {product.name}
-                        </p>
-                        <p className="font-mono text-[11px] tabular-nums text-[#525252]">
-                          {formatUzs(product.priceUzs)}
-                        </p>
-                      </div>
-                    </button>
-                  </div>
-                );
-              })}
-
-              {activeLook.bonusPieces?.map((label) => (
+              {wornProducts.map((product) => (
                 <div
-                  key={label}
-                  className="rounded-[10px] border border-dashed border-black/15 px-3 py-2.5 text-[11px] text-[#6e6e6e]"
+                  key={product.id}
+                  className="flex items-center gap-2.5 rounded-[10px] border border-black/12 bg-[#fafafa] p-2"
                 >
-                  {label}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onSelectProductDetail(product);
+                    }}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                  >
+                    <img
+                      src={product.imageUrl}
+                      alt={product.name}
+                      className="h-12 w-10 shrink-0 rounded-[6px] object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-mono text-[10px] text-[#6b1d2a]">
+                        {product.sku}
+                      </p>
+                      <p className="truncate text-[12px] font-medium text-[#0a0a0a]">
+                        {product.name}
+                      </p>
+                      <p className="font-mono text-[11px] tabular-nums text-[#525252]">
+                        {formatUzs(product.priceUzs)}
+                      </p>
+                    </div>
+                  </button>
                 </div>
               ))}
             </div>
@@ -625,7 +451,7 @@ function FittingRoomInner({
           <div className="mt-6 border-t border-black/8 pt-4">
             <div className="mb-3 flex items-baseline justify-between">
               <span className="text-[12px] text-[#6e6e6e]">
-                Итого ({selectedToBuy.length})
+                Итого ({wornProducts.length})
               </span>
               <span
                 data-testid="fitting-look-total"
@@ -637,7 +463,7 @@ function FittingRoomInner({
 
             <button
               type="button"
-              disabled={selectedToBuy.length === 0}
+              disabled={wornProducts.length === 0}
               onClick={handleBuyLook}
               data-testid="fitting-shop-look-btn"
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#6b1d2a] px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#4a121c] active:scale-[0.98] disabled:opacity-40"
@@ -651,13 +477,9 @@ function FittingRoomInner({
                 <>
                   <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
                   <span>
-                    {selectedToBuy.length > 0
-                      ? selectedToBuy.length === 1
-                        ? "Купить вещь"
-                        : "Купить образ"
-                      : activeLook.kind === "base"
-                        ? "Выберите вещь слева"
-                        : "Скоро в продаже"}
+                    {wornProducts.length > 0
+                      ? "Купить вещь"
+                      : "Выберите вещь слева"}
                   </span>
                 </>
               )}

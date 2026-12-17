@@ -211,7 +211,7 @@ export function CatalogSection({
                                 className="flex h-10 w-full items-center justify-center gap-1.5 bg-[#0a0a0a]/95 px-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-white transition-colors duration-150 hover:bg-[#1f1f1f]"
                               >
                                 <Sparkles className="h-3 w-3" strokeWidth={1.6} />
-                                <span>В образах</span>
+                                <span>Примерить</span>
                               </button>
                             )}
                             <button
