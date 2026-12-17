@@ -12,15 +12,15 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { formatUzs } from "@/lib/format";
 import {
-  ALL_FITTING_VIEWS,
-  BASE_MODEL_LOOK,
-  findBestLookForClick,
+  ALL_PRELOAD_URLS,
+  BASE_MANNEQUIN_FULL_URL,
+  BASE_MANNEQUIN_NO_LEGGINGS_URL,
+  FITTING_ROOM_BG_URL,
   FITTING_TABS,
+  FOREGROUND_ARMS_LAYER_URL,
+  getLayerBySku,
   getProductSlot,
-  getViewById,
-  getViewsForSku,
   type FittingFilterTab,
-  type ModelLook,
 } from "@/lib/model-looks";
 import type { Product } from "@/types/store";
 
@@ -77,7 +77,7 @@ export function FittingRoomStudio({
           data-testid="fitting-room-modal"
         >
           <FittingRoomInner
-            key={initialProduct?.sku ?? "atelier-fitting-default"}
+            key={initialProduct?.sku ?? "dressup-game-default"}
             initialProduct={initialProduct}
             brandShortName={brandShortName}
             products={products}
@@ -108,26 +108,27 @@ function FittingRoomInner({
   onAddLookToCart,
   onSelectProductDetail,
 }: FittingRoomInnerProps) {
-  const initialLook: ModelLook = useMemo(() => {
-    if (initialProduct) {
-      const matching = getViewsForSku(initialProduct.sku);
-      if (matching.length > 0) return matching[0];
-    }
-    return BASE_MODEL_LOOK;
-  }, [initialProduct]);
+  const initialLayer = initialProduct
+    ? getLayerBySku(initialProduct.sku)
+    : undefined;
 
   const [activeTab, setActiveTab] = useState<FittingFilterTab>("all");
-  const [activeLookId, setActiveLookId] = useState<string>(initialLook.id);
+  const [selectedTopSku, setSelectedTopSku] = useState<string | null>(
+    initialLayer?.slot === "top" ? initialLayer.sku : null
+  );
+  const [selectedBottomSku, setSelectedBottomSku] = useState<string | null>(
+    initialLayer?.slot === "bottom" ? initialLayer.sku : null
+  );
   const [selectedSize, setSelectedSize] = useState<string>("M");
   const [aiLoading, setAiLoading] = useState<boolean>(false);
   const [aiNote, setAiNote] = useState<string | null>(null);
   const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
 
-  // Preload all transparent mannequin cutouts for instant zero-blink garment swaps
+  // Preload room backdrop + all modular top/bottom PNG layers for instant zero-blink dress-up
   useEffect(() => {
-    for (const view of ALL_FITTING_VIEWS) {
-      const preload = new window.Image();
-      preload.src = view.cutoutUrl;
+    for (const url of ALL_PRELOAD_URLS) {
+      const img = new window.Image();
+      img.src = url;
     }
   }, []);
 
@@ -137,24 +138,44 @@ function FittingRoomInner({
     return map;
   }, [products]);
 
-  const activeLook = useMemo(() => getViewById(activeLookId), [activeLookId]);
-
-  const wornProducts = useMemo(
-    () =>
-      activeLook.skus
-        .map((sku) => productBySku.get(sku))
-        .filter((p): p is Product => p !== undefined),
-    [activeLook.skus, productBySku]
+  const topLayer = useMemo(
+    () => (selectedTopSku ? getLayerBySku(selectedTopSku) : undefined),
+    [selectedTopSku]
   );
+  const bottomLayer = useMemo(
+    () => (selectedBottomSku ? getLayerBySku(selectedBottomSku) : undefined),
+    [selectedBottomSku]
+  );
+
+  // Use leggings-free base whenever wearing full-length wide pants/jeans
+  const baseMannequinUrl = bottomLayer?.hidesBaseLeggings
+    ? BASE_MANNEQUIN_NO_LEGGINGS_URL
+    : BASE_MANNEQUIN_FULL_URL;
+
+  // Show foreground arms/hands layer above pants/skirt when top is sleeveless (base camisole or HN-03 tank)
+  const showForegroundArms =
+    Boolean(bottomLayer) && (!topLayer || Boolean(topLayer.sleeveless));
+
+  const wornProducts = useMemo(() => {
+    const list: Product[] = [];
+    if (selectedTopSku) {
+      const p = productBySku.get(selectedTopSku);
+      if (p) list.push(p);
+    }
+    if (selectedBottomSku) {
+      const p = productBySku.get(selectedBottomSku);
+      if (p) list.push(p);
+    }
+    return list;
+  }, [selectedTopSku, selectedBottomSku, productBySku]);
 
   const lookTotalUzs = useMemo(
     () => wornProducts.reduce((sum, p) => sum + p.priceUzs, 0),
     [wornProducts]
   );
 
-  // All 9 individual garments (HN-01..HN-09) have seamless full-body mannequin cutouts
   const tryableProducts = useMemo(
-    () => products.filter((p) => getViewsForSku(p.sku).length > 0),
+    () => products.filter((p) => Boolean(getLayerBySku(p.sku))),
     [products]
   );
 
@@ -163,14 +184,25 @@ function FittingRoomInner({
     return tryableProducts.filter((p) => getProductSlot(p) === activeTab);
   }, [tryableProducts, activeTab]);
 
+  // Game-like independent slot dress-up:
+  // - Selecting a Top keeps the current Bottom intact (or swaps only the Top)
+  // - Selecting a Bottom keeps the current Top intact (or swaps only the Bottom)
+  // - Clicking an already-worn garment removes ONLY that garment!
   const handleSelectProduct = (product: Product) => {
-    const nextLook = findBestLookForClick(product.sku, activeLook);
-    setActiveLookId(nextLook.id);
+    const layer = getLayerBySku(product.sku);
+    if (!layer) return;
     setAiNote(null);
+
+    if (layer.slot === "top") {
+      setSelectedTopSku((prev) => (prev === layer.sku ? null : layer.sku));
+    } else {
+      setSelectedBottomSku((prev) => (prev === layer.sku ? null : layer.sku));
+    }
   };
 
-  const handleResetToBase = () => {
-    setActiveLookId(BASE_MODEL_LOOK.id);
+  const handleResetAll = () => {
+    setSelectedTopSku(null);
+    setSelectedBottomSku(null);
     setAiNote(null);
   };
 
@@ -180,11 +212,15 @@ function FittingRoomInner({
       const res = await fetch("/api/stylist-look", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currentLookId: activeLook.id }),
+        body: JSON.stringify({
+          currentTopSku: selectedTopSku,
+          currentBottomSku: selectedBottomSku,
+        }),
       });
       const data = await res.json();
-      if (res.ok && data.lookId) {
-        setActiveLookId(data.lookId);
+      if (res.ok && (data.topSku || data.bottomSku)) {
+        setSelectedTopSku(data.topSku ?? null);
+        setSelectedBottomSku(data.bottomSku ?? null);
         setAiNote(data.note ?? null);
       }
     } finally {
@@ -205,6 +241,25 @@ function FittingRoomInner({
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1400);
   };
+
+  const stageStatusLabel =
+    topLayer && bottomLayer
+      ? "Верх + Низ"
+      : topLayer
+        ? "Примерка верха"
+        : bottomLayer
+          ? "Примерка низа"
+          : "Базовый манекен";
+
+  const activeCaption =
+    aiNote ??
+    (topLayer && bottomLayer
+      ? "Вы можете в любой момент заменить отдельно верх или низ — образ обновится мгновенно."
+      : topLayer
+        ? `${topLayer.fitNote} Добавьте любой низ слева, чтобы собрать образ.`
+        : bottomLayer
+          ? `${bottomLayer.fitNote} Добавьте любой верх слева, чтобы собрать образ.`
+          : "Собирайте образ как в игре: выберите верх, добавьте низ и меняйте любую вещь в один клик.");
 
   return (
     <motion.div
@@ -233,7 +288,7 @@ function FittingRoomInner({
             Примерочная
           </h2>
           <span className="hidden text-[12px] text-[#6e6e6e] sm:inline">
-            — шоурум Hammasi Nado
+            — собирайте верх и низ в один клик
           </span>
         </div>
 
@@ -248,9 +303,9 @@ function FittingRoomInner({
         </button>
       </div>
 
-      {/* 3-Column Boutique Fitting Studio Body */}
+      {/* 3-Column Boutique Dress-Up Studio */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-3.5 sm:p-4 lg:grid-cols-12 lg:overflow-hidden">
-        {/* LEFT COLUMN: All 9 Individual Garments (4 cols) */}
+        {/* LEFT COLUMN: Wardrobe Items (4 cols) */}
         <aside className="flex max-h-[440px] flex-col rounded-[16px] border border-black/8 bg-white p-4 lg:col-span-4 lg:max-h-none lg:min-h-0">
           <div className="flex gap-1 overflow-x-auto border-b border-black/8 pb-3">
             {FITTING_TABS.map((tab) => {
@@ -275,7 +330,9 @@ function FittingRoomInner({
 
           <div className="mt-3 grid min-h-0 flex-1 grid-cols-2 content-start gap-2.5 overflow-y-auto pr-1">
             {visibleProducts.map((product) => {
-              const isWornNow = activeLook.skus.includes(product.sku);
+              const isWornNow =
+                product.sku === selectedTopSku ||
+                product.sku === selectedBottomSku;
               return (
                 <button
                   key={product.id}
@@ -314,88 +371,46 @@ function FittingRoomInner({
           </div>
         </aside>
 
-        {/* CENTER STAGE: Luxury Boutique Fitting Room Backdrop + Large Borderless Mannequin (5 cols) */}
+        {/* CENTER STAGE: User Reference Boutique Fitting Room + Large Layered Dress-Up Mannequin (5 cols) */}
         <section
           data-testid="fitting-room-stage"
-          className="relative flex min-h-[620px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/10 bg-[#e4dfd7] px-4 py-3.5 lg:col-span-5 lg:min-h-0"
+          className="relative flex min-h-[620px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/10 bg-[#eceae7] px-4 py-3.5 lg:col-span-5 lg:min-h-0"
         >
-          {/* ARCHITECTURAL LUXURY DRESSING ROOM BACKGROUND */}
+          {/* USER REFERENCE FITTING ROOM PHOTO BACKGROUND */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
           >
-            {/* Warm Plaster Showroom Wall + Soft Ceiling Gallery Spotlight */}
+            <img
+              src={FITTING_ROOM_BG_URL}
+              alt=""
+              className="h-full w-full object-cover object-center scale-[1.02]"
+            />
+            {/* Soft architectural center daylight wash so clothing colors read crisp & true */}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 74% 58% at 50% 18%, #f8f6f2 0%, #eae5dd 48%, #d7d0c5 100%)",
+                  "radial-gradient(ellipse 56% 78% at 50% 48%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 62%, rgba(20,14,16,0.16) 100%)",
               }}
             />
-
-            {/* Subtle Left & Right Fluted Architectural Wall Moldings */}
-            <div className="absolute inset-y-0 left-0 w-[13%] border-r border-black/[0.06] bg-gradient-to-r from-[#cbc3b7]/55 via-[#d8d1c7]/30 to-transparent" />
-            <div className="absolute inset-y-0 right-0 w-[13%] border-l border-black/[0.06] bg-gradient-to-l from-[#cbc3b7]/55 via-[#d8d1c7]/30 to-transparent" />
-
-            {/* Subtle Deep Oxblood Velvet Fitting Curtain Edge on Far Sides */}
-            <div
-              className="absolute inset-y-0 left-0 w-[34px] opacity-85"
-              style={{
-                background:
-                  "linear-gradient(90deg, #4b141e 0%, #6b1d2a 52%, rgba(107,29,42,0.18) 88%, transparent 100%)",
-              }}
-            />
-            <div
-              className="absolute inset-y-0 right-0 w-[34px] opacity-85"
-              style={{
-                background:
-                  "linear-gradient(270deg, #4b141e 0%, #6b1d2a 52%, rgba(107,29,42,0.18) 88%, transparent 100%)",
-              }}
-            />
-
-            {/* Tall Minimalist Arched Boutique Mirror Frame Behind Mannequin */}
-            <div
-              className="absolute left-1/2 top-[24px] h-[79%] w-[64%] max-w-[340px] -translate-x-1/2 rounded-t-[170px] border border-[#2a2521]/18 shadow-[inset_0_0_40px_rgba(255,255,255,0.65)]"
-              style={{
-                background:
-                  "linear-gradient(165deg, rgba(255,255,255,0.58) 0%, rgba(244,242,238,0.34) 48%, rgba(226,221,214,0.22) 100%)",
-              }}
-            />
-            {/* Inner Fine Brass/Stone Hairline Inside Arch */}
-            <div className="pointer-events-none absolute left-1/2 top-[31px] h-[77%] w-[61%] max-w-[324px] -translate-x-1/2 rounded-t-[162px] border border-white/60" />
-
-            {/* Subtle Ceiling Track Lamp Glow at Top Center */}
-            <div className="absolute left-1/2 top-0 h-[18px] w-[140px] -translate-x-1/2 rounded-b-full bg-white/70 blur-[10px]" />
-
-            {/* Architectural Baseboard Trim + Warm Travertine Showroom Floor */}
-            <div className="absolute inset-x-0 bottom-[18.5%] h-[9px] border-y border-black/[0.08] bg-[#dfd9cf]" />
-            <div
-              className="absolute inset-x-0 bottom-0 h-[18.5%]"
-              style={{
-                background:
-                  "linear-gradient(180deg, #d3cbc0 0%, #dcd5cb 42%, #cfc6ba 100%)",
-              }}
-            />
-
-            {/* Subtle Boutique Rug / Stone Platform Glow Under Mannequin */}
-            <div className="absolute bottom-[5.5%] left-1/2 h-[34px] w-[260px] -translate-x-1/2 rounded-full bg-white/35 blur-[8px]" />
-            {/* Realistic Grounded Contact Shadow Directly Under Her White Socks */}
-            <div className="absolute bottom-[8.2%] left-1/2 h-[15px] w-[146px] -translate-x-1/2 rounded-full bg-[#241d18]/28 blur-[6px]" />
+            {/* Realistic soft contact shadow directly under her white socks on the pale stone floor */}
+            <div className="absolute bottom-[7.8%] left-1/2 h-[18px] w-[160px] -translate-x-1/2 rounded-full bg-[#1a1315]/32 blur-[7px]" />
           </div>
 
-          {/* Top Floating Minimal Pill */}
+          {/* Top Floating Minimal Pill + Reset */}
           <div className="relative z-20 flex w-full items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-black/8 bg-white/88 px-3 py-1 text-[11px] font-medium text-[#0a0a0a] backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/95 px-3 py-1 text-[11px] font-medium text-[#0a0a0a] shadow-sm backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#6b1d2a]" />
-              <span>{activeLook.mood}</span>
+              <span>{stageStatusLabel}</span>
             </span>
 
-            {activeLook.kind !== "base" && (
+            {wornProducts.length > 0 && (
               <button
                 type="button"
-                onClick={handleResetToBase}
+                onClick={handleResetAll}
                 data-testid="fitting-reset-btn"
-                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-black/10 bg-white/88 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
+                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-black/10 bg-white/95 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] shadow-sm backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
               >
                 <RotateCcw className="h-3 w-3" strokeWidth={1.7} />
                 <span>Сбросить</span>
@@ -403,30 +418,70 @@ function FittingRoomInner({
             )}
           </div>
 
-          {/* LARGE FULL-HEIGHT BORDERLESS MANNEQUIN */}
+          {/* LARGE PIXEL-LOCKED MULTI-LAYER DRESS-UP MANNEQUIN */}
           <div className="relative z-20 flex min-h-0 w-full flex-1 items-end justify-center pb-1">
-            <div className="relative flex h-full w-full items-end justify-center">
+            <div className="relative inline-flex h-[99%] max-h-[675px] items-end justify-center">
+              {/* Layer 0: In-flow Base Mannequin defines exact intrinsic pixel dimensions for all overlay layers */}
+              <img
+                src={baseMannequinUrl}
+                alt="Манекен Hammasi Nado"
+                draggable={false}
+                data-testid="fitting-model-base"
+                className="pointer-events-none block h-full w-auto object-contain drop-shadow-[0_14px_24px_rgba(20,12,15,0.28)]"
+              />
+
+              {/* Layer 1: Independent Bottom Garment Slot */}
               <AnimatePresence initial={false}>
-                <motion.img
-                  key={activeLook.id}
-                  src={activeLook.cutoutUrl}
-                  alt={activeLook.title}
+                {bottomLayer && (
+                  <motion.img
+                    key={bottomLayer.sku}
+                    src={bottomLayer.layerUrl}
+                    alt={bottomLayer.sku}
+                    draggable={false}
+                    data-testid="fitting-layer-bottom"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.14, ease: "easeOut" }}
+                    className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                  />
+                )}
+              </AnimatePresence>
+
+              {/* Layer 2: Foreground Hands & Forearms above outer thighs when wearing sleeveless top */}
+              {showForegroundArms && (
+                <img
+                  src={FOREGROUND_ARMS_LAYER_URL}
+                  alt=""
                   draggable={false}
-                  data-testid="fitting-model-photo"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.14, ease: "easeOut" }}
-                  className="pointer-events-none absolute bottom-0 h-[99%] max-h-[670px] w-auto object-contain drop-shadow-[0_14px_22px_rgba(32,24,18,0.16)]"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-contain"
                 />
+              )}
+
+              {/* Layer 3: Independent Top / Outerwear Garment Slot */}
+              <AnimatePresence initial={false}>
+                {topLayer && (
+                  <motion.img
+                    key={topLayer.sku}
+                    src={topLayer.layerUrl}
+                    alt={topLayer.sku}
+                    draggable={false}
+                    data-testid="fitting-layer-top"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.14, ease: "easeOut" }}
+                    className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                  />
+                )}
               </AnimatePresence>
             </div>
           </div>
 
           {/* Compact Bottom Bar: Short Note + AI Stylist */}
           <div className="relative z-20 flex w-full flex-col items-center gap-1.5 pt-1">
-            <p className="max-w-[430px] rounded-full bg-white/75 px-3.5 py-1 text-center text-[11px] leading-[1.35] text-[#221d1a] backdrop-blur-sm">
-              {aiNote ?? activeLook.stylingTip}
+            <p className="max-w-[430px] rounded-full border border-black/8 bg-white/88 px-3.5 py-1 text-center text-[11px] leading-[1.35] text-[#1a1617] shadow-sm backdrop-blur-sm">
+              {activeCaption}
             </p>
 
             <button
@@ -442,55 +497,75 @@ function FittingRoomInner({
           </div>
         </section>
 
-        {/* RIGHT COLUMN: Shop Selected Garment (3 cols) */}
+        {/* RIGHT COLUMN: Active Top + Bottom Slots & Checkout (3 cols) */}
         <aside className="flex flex-col justify-between rounded-[16px] border border-black/8 bg-white p-5 lg:col-span-3">
           <div>
             <p className="font-display text-[12px] font-extrabold uppercase tracking-[0.14em] text-[#0a0a0a]">
               На манекене
             </p>
             <p className="mt-1 text-[12px] text-[#6e6e6e]">
-              {activeLook.title}
+              {wornProducts.length === 0
+                ? "Базовая основа"
+                : wornProducts.length === 1
+                  ? "Выбрана 1 вещь"
+                  : "Собранный образ (верх + низ)"}
             </p>
 
+            {/* Independent Top & Bottom Slot Cards */}
             <div className="mt-4 space-y-2.5">
-              {activeLook.kind === "base" && (
+              {wornProducts.length === 0 && (
                 <div className="rounded-[10px] border border-dashed border-black/15 bg-[#fafafa] px-3.5 py-4 text-[12px] leading-[1.5] text-[#525252]">
-                  Сейчас на манекене базовая одежда (чёрная майка, леггинсы и белые носки). Нажмите на любую вещь слева, чтобы примерить её.
+                  Нажмите на любой верх и любой низ слева — они наденутся вместе и их можно менять независимо друг от друга.
                 </div>
               )}
 
-              {wornProducts.map((product) => (
-                <div
-                  key={product.id}
-                  className="flex items-center gap-2.5 rounded-[10px] border border-black/12 bg-[#fafafa] p-2"
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onSelectProductDetail(product);
-                    }}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+              {wornProducts.map((product) => {
+                const layer = getLayerBySku(product.sku);
+                const slotLabel = layer?.slot === "top" ? "Верх" : "Низ";
+                return (
+                  <div
+                    key={product.id}
+                    data-testid={`worn-slot-${product.sku}`}
+                    className="flex items-center gap-2 rounded-[10px] border border-black/12 bg-[#fafafa] p-2"
                   >
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name}
-                      className="h-12 w-10 shrink-0 rounded-[6px] object-cover"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-mono text-[10px] text-[#6b1d2a]">
-                        {product.sku}
-                      </p>
-                      <p className="truncate text-[12px] font-medium text-[#0a0a0a]">
-                        {product.name}
-                      </p>
-                      <p className="font-mono text-[11px] tabular-nums text-[#525252]">
-                        {formatUzs(product.priceUzs)}
-                      </p>
-                    </div>
-                  </button>
-                </div>
-              ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onSelectProductDetail(product);
+                      }}
+                      className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                    >
+                      <img
+                        src={product.imageUrl}
+                        alt={product.name}
+                        className="h-12 w-10 shrink-0 rounded-[6px] object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-mono text-[10px] uppercase text-[#6b1d2a]">
+                          {slotLabel} · {product.sku}
+                        </p>
+                        <p className="truncate text-[12px] font-medium text-[#0a0a0a]">
+                          {product.name}
+                        </p>
+                        <p className="font-mono text-[11px] tabular-nums text-[#525252]">
+                          {formatUzs(product.priceUzs)}
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelectProduct(product)}
+                      aria-label={`Снять: ${product.name}`}
+                      data-testid={`remove-worn-${product.sku}`}
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#6e6e6e] transition-colors hover:bg-black/5 hover:text-[#6b1d2a]"
+                    >
+                      <X className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Size Picker */}
@@ -552,9 +627,11 @@ function FittingRoomInner({
                 <>
                   <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
                   <span>
-                    {wornProducts.length > 0
-                      ? "Купить вещь"
-                      : "Выберите вещь слева"}
+                    {wornProducts.length > 1
+                      ? `Купить образ (${wornProducts.length})`
+                      : wornProducts.length === 1
+                        ? "Купить вещь"
+                        : "Выберите вещь слева"}
                   </span>
                 </>
               )}
