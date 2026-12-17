@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { MannequinTurntable360 } from "@/components/MannequinTurntable360";
 import { formatUzs } from "@/lib/format";
 import {
   ALL_FITTING_VIEWS,
@@ -130,11 +131,11 @@ function FittingRoomInner({
   const [aiNote, setAiNote] = useState<string | null>(null);
   const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
 
-  // Preload all fitting room model photos once opened for instant zero-blink swaps
+  // Preload all fitting room mannequin cutouts & look photos once opened for instant zero-blink swaps
   useEffect(() => {
     for (const view of ALL_FITTING_VIEWS) {
       const preload = new window.Image();
-      preload.src = view.imageUrl;
+      preload.src = view.cutoutUrl ?? view.imageUrl;
     }
   }, []);
 
@@ -370,10 +371,10 @@ function FittingRoomInner({
           </div>
         </aside>
 
-        {/* CENTER STAGE: Real Studio Photo of Your Model (5 cols) */}
-        <section className="relative flex min-h-[560px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/8 bg-[#dcdedd] px-4 py-4 lg:col-span-5 lg:min-h-0">
+        {/* CENTER STAGE: Borderless 360° Interactive Mannequin Turntable (5 cols) */}
+        <section className="relative flex min-h-[580px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/8 bg-[#e2e3e5] px-4 py-3.5 lg:col-span-5 lg:min-h-0">
           {/* Top Bar: Mood + Same-Item Multi-View Switcher (База / Образ 1 / Образ 2) */}
-          <div className="relative z-20 flex w-full items-center justify-between gap-2">
+          <div className="relative z-30 flex w-full items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-[#0a0a0a] backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#6b1d2a]" />
               <span>{activeLook.mood}</span>
@@ -387,7 +388,7 @@ function FittingRoomInner({
                     const active = look.id === activeLook.id;
                     const label =
                       look.kind === "solo"
-                        ? "База"
+                        ? "Манекен"
                         : `Образ ${++outfitCounter}`;
                     return (
                       <button
@@ -418,53 +419,39 @@ function FittingRoomInner({
               </span>
             ) : (
               <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#525252]">
-                База
+                360° Студия
               </span>
             )}
           </div>
 
-          {/* Real Photorealistic Model Portrait with Prev/Next Arrows */}
-          <div className="relative my-2 flex min-h-0 w-full flex-1 items-center justify-center">
+          {/* Interactive Borderless 360° Turntable Mannequin with Prev/Next Arrows */}
+          <div className="relative -mx-4 my-1 flex min-h-0 w-[calc(100%+2rem)] flex-1 items-center justify-center">
             <button
               type="button"
               onClick={() => handleStepLook(-1)}
               aria-label="Предыдущий образ"
               data-testid="fitting-prev-look"
-              className="absolute left-0 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
+              className="absolute left-3 z-30 inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
             >
               <ChevronLeft className="h-4 w-4" strokeWidth={1.6} />
             </button>
 
-            <div className="relative flex h-full max-h-[520px] w-full items-center justify-center">
-              <AnimatePresence initial={false}>
-                <motion.img
-                  key={activeLook.id}
-                  src={activeLook.imageUrl}
-                  alt={activeLook.title}
-                  data-testid="fitting-model-photo"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.16, ease: "easeOut" }}
-                  className="absolute h-full max-h-[520px] w-auto rounded-[14px] object-contain shadow-[0_18px_40px_rgba(0,0,0,0.12)]"
-                />
-              </AnimatePresence>
-            </div>
+            <MannequinTurntable360 look={activeLook} />
 
             <button
               type="button"
               onClick={() => handleStepLook(1)}
               aria-label="Следующий образ"
               data-testid="fitting-next-look"
-              className="absolute right-0 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
+              className="absolute right-3 z-30 inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
             >
               <ChevronRight className="h-4 w-4" strokeWidth={1.6} />
             </button>
           </div>
 
           {/* Bottom Caption + Minimal Controls */}
-          <div className="relative z-20 flex w-full flex-col items-center gap-2.5">
-            <p className="max-w-[440px] text-center text-[12px] leading-[1.45] text-[#262626]">
+          <div className="relative z-30 flex w-full flex-col items-center gap-2 pt-1">
+            <p className="max-w-[440px] text-center text-[12px] leading-[1.4] text-[#262626]">
               {aiNote ?? activeLook.stylingTip}
             </p>
 
@@ -474,7 +461,7 @@ function FittingRoomInner({
                 disabled={aiLoading}
                 onClick={() => void handleAiStylist()}
                 data-testid="fitting-ai-stylist-btn"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0a0a0a] px-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#6b1d2a] disabled:opacity-55"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0a0a0a] px-3.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#6b1d2a] disabled:opacity-55"
               >
                 <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
                 <span>{aiLoading ? "Подбираю..." : "ИИ-стилист"}</span>
@@ -485,7 +472,7 @@ function FittingRoomInner({
                   type="button"
                   onClick={handleResetToBase}
                   data-testid="fitting-reset-btn"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/12 bg-white/90 px-3.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/12 bg-white/90 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
                   <span>Сбросить</span>

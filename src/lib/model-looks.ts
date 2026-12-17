@@ -2,12 +2,18 @@ import type { Product } from "@/types/store";
 
 export type FittingViewKind = "base" | "solo" | "outfit";
 
+export type TurntableAngle = 0 | 90 | 180 | 270;
+
 export interface ModelLook {
   id: string;
   kind: FittingViewKind;
   title: string;
   mood: string;
   imageUrl: string;
+  /** Transparent full-body PNG cutout standing borderless on the 360° podium */
+  cutoutUrl?: string;
+  /** Real multi-angle 360° studio frames (0° front, 90° left, 180° back, 270° right) */
+  angles?: Partial<Record<TurntableAngle, string>>;
   /** Real store SKUs worn in this photo (in visual layer order) */
   skus: string[];
   /** Short 1-line styling note for how the pieces work together */
@@ -19,12 +25,14 @@ export interface ModelLook {
 export const BASE_MODEL_LOOK: ModelLook = {
   id: "base",
   kind: "base",
-  title: "Базовая модель",
-  mood: "Базовая основа",
+  title: "Базовый манекен",
+  mood: "Манекен 360°",
   imageUrl: "/images/fitting/base.jpg",
+  cutoutUrl: "/images/fitting/cutout-base.png",
+  angles: { 0: "/images/fitting/cutout-base.png" },
   skus: [],
   stylingTip:
-    "Выберите верх или низ слева — вещь сразу примерится на базовую модель. Или нажмите «ИИ-стилист» для готового образа.",
+    "Покрутите манекен мышкой на 360° и нажмите на любую вещь слева, чтобы сразу примерить её.",
 };
 
 /**
@@ -36,12 +44,14 @@ export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
   {
     id: "fit-hn-01",
     kind: "solo",
-    title: "Бежевая укороченная куртка на базовой модели",
+    title: "Бежевая укороченная куртка",
     mood: "Примерка верха",
     imageUrl: "/images/fitting/hn-01.jpg",
+    cutoutUrl: "/images/fitting/cutout-hn-01.png",
+    angles: { 0: "/images/fitting/cutout-hn-01.png" },
     skus: ["HN-01"],
     stylingTip:
-      "Укороченная посадка подчёркивает линию талии. Нажмите «Образ 1» или «Образ 2» сверху, чтобы увидеть куртку с брюками и джинсами.",
+      "Укороченная посадка подчёркивает линию талии. Переключите «Образ 1 / 2» сверху, чтобы увидеть куртку с брюками и джинсами.",
   },
   {
     id: "fit-hn-02",
@@ -49,6 +59,8 @@ export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
     title: "Серый вязаный кардиган с воланом",
     mood: "Примерка верха",
     imageUrl: "/images/fitting/hn-02.jpg",
+    cutoutUrl: "/images/fitting/cutout-hn-02.png",
+    angles: { 0: "/images/fitting/cutout-hn-02.png" },
     skus: ["HN-02"],
     stylingTip:
       "Мягкий волан и перламутровые пуговицы аккуратно садятся по плечам. Нажмите на бежевые брюки, чтобы собрать готовый образ.",
@@ -59,6 +71,8 @@ export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
     title: "Шоколадная базовая майка в рубчик",
     mood: "Примерка верха",
     imageUrl: "/images/fitting/hn-03.jpg",
+    cutoutUrl: "/images/fitting/cutout-hn-03.png",
+    angles: { 0: "/images/fitting/cutout-hn-03.png" },
     skus: ["HN-03"],
     stylingTip:
       "Плотный трикотаж в рубчик идеально держит форму и легко комбинируется с любым низом и верхней одеждой.",
@@ -69,6 +83,8 @@ export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
     title: "Шоколадный кардиган на пуговицах",
     mood: "Примерка верха",
     imageUrl: "/images/fitting/hn-04.jpg",
+    cutoutUrl: "/images/fitting/cutout-hn-04.png",
+    angles: { 0: "/images/fitting/cutout-hn-04.png" },
     skus: ["HN-04"],
     stylingTip:
       "Чёткий укороченный силуэт с широкой резинкой по низу — одинаково хорошо смотрится с мини-юбкой и широкими брюками.",
@@ -79,6 +95,8 @@ export const SOLO_FITTING_LOOKS: readonly ModelLook[] = [
     title: "Чёрные широкие джинсы с диагональным швом",
     mood: "Примерка низа",
     imageUrl: "/images/fitting/hn-05.jpg",
+    cutoutUrl: "/images/fitting/cutout-hn-05.png",
+    angles: { 0: "/images/fitting/cutout-hn-05.png" },
     skus: ["HN-05"],
     stylingTip:
       "Высокая посадка и диагональный шов вытягивают силуэт. Добавьте бежевую куртку слева для готового городского образа.",
