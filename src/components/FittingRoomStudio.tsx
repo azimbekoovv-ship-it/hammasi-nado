@@ -371,12 +371,12 @@ function FittingRoomInner({
           </div>
         </aside>
 
-        {/* CENTER STAGE: User Reference Boutique Fitting Room + Large Layered Dress-Up Mannequin (5 cols) */}
+        {/* CENTER STAGE: Full-Height Boutique Fitting Room + Large Layered Dress-Up Mannequin (5 cols) */}
         <section
           data-testid="fitting-room-stage"
-          className="relative flex min-h-[620px] flex-col items-center justify-between overflow-hidden rounded-[16px] border border-black/10 bg-[#eceae7] px-4 py-3.5 lg:col-span-5 lg:min-h-0"
+          className="relative flex min-h-[640px] flex-col items-center justify-end overflow-hidden rounded-[16px] border border-black/10 bg-[#eceae7] lg:col-span-5 lg:min-h-0"
         >
-          {/* USER REFERENCE FITTING ROOM PHOTO BACKGROUND */}
+          {/* FITTING ROOM BACKGROUND */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -384,23 +384,23 @@ function FittingRoomInner({
             <img
               src={FITTING_ROOM_BG_URL}
               alt=""
-              className="h-full w-full object-cover object-center scale-[1.02]"
+              className="h-full w-full scale-[1.03] object-cover object-center blur-[1.5px]"
             />
-            {/* Soft architectural center daylight wash so clothing colors read crisp & true */}
+            {/* Calm bright studio daylight center so the mannequin & garments pop cleanly */}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 56% 78% at 50% 48%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 62%, rgba(20,14,16,0.16) 100%)",
+                  "radial-gradient(ellipse 52% 82% at 50% 48%, rgba(250,249,247,0.72) 0%, rgba(246,244,241,0.34) 58%, rgba(20,14,16,0.16) 100%)",
               }}
             />
-            {/* Realistic soft contact shadow directly under her white socks on the pale stone floor */}
-            <div className="absolute bottom-[7.8%] left-1/2 h-[18px] w-[160px] -translate-x-1/2 rounded-full bg-[#1a1315]/32 blur-[7px]" />
+            {/* Realistic soft contact shadow directly under her white socks */}
+            <div className="absolute bottom-[54px] left-1/2 h-[20px] w-[190px] -translate-x-1/2 rounded-full bg-[#1a1315]/28 blur-[8px]" />
           </div>
 
-          {/* Top Floating Minimal Pill + Reset */}
-          <div className="relative z-20 flex w-full items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/95 px-3 py-1 text-[11px] font-medium text-[#0a0a0a] shadow-sm backdrop-blur-sm">
+          {/* Floating Top Pill + Reset */}
+          <div className="pointer-events-none absolute inset-x-4 top-3.5 z-30 flex items-center justify-between gap-2">
+            <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/95 px-3 py-1 text-[11px] font-medium text-[#0a0a0a] shadow-sm backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#6b1d2a]" />
               <span>{stageStatusLabel}</span>
             </span>
@@ -410,7 +410,7 @@ function FittingRoomInner({
                 type="button"
                 onClick={handleResetAll}
                 data-testid="fitting-reset-btn"
-                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-black/10 bg-white/95 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] shadow-sm backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
+                className="pointer-events-auto inline-flex h-7 items-center gap-1.5 rounded-full border border-black/10 bg-white/95 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] shadow-sm backdrop-blur-sm transition-colors hover:border-[#6b1d2a] hover:text-[#6b1d2a]"
               >
                 <RotateCcw className="h-3 w-3" strokeWidth={1.7} />
                 <span>Сбросить</span>
@@ -418,16 +418,16 @@ function FittingRoomInner({
             )}
           </div>
 
-          {/* LARGE PIXEL-LOCKED MULTI-LAYER DRESS-UP MANNEQUIN */}
-          <div className="relative z-20 flex min-h-0 w-full flex-1 items-end justify-center pb-1">
-            <div className="relative inline-flex h-[99%] max-h-[675px] items-end justify-center">
+          {/* EXTRA-LARGE FULL-HEIGHT PIXEL-LOCKED MULTI-LAYER DRESS-UP MANNEQUIN */}
+          <div className="relative z-20 flex h-full w-full items-end justify-center pb-[52px] pt-2">
+            <div className="relative inline-flex h-[98%] max-h-[760px] items-end justify-center">
               {/* Layer 0: In-flow Base Mannequin defines exact intrinsic pixel dimensions for all overlay layers */}
               <img
                 src={baseMannequinUrl}
                 alt="Манекен Hammasi Nado"
                 draggable={false}
                 data-testid="fitting-model-base"
-                className="pointer-events-none block h-full w-auto object-contain drop-shadow-[0_14px_24px_rgba(20,12,15,0.28)]"
+                className="pointer-events-none block h-full w-auto object-contain drop-shadow-[0_16px_26px_rgba(20,12,15,0.24)]"
               />
 
               {/* Layer 1: Independent Bottom Garment Slot */}
@@ -478,18 +478,20 @@ function FittingRoomInner({
             </div>
           </div>
 
-          {/* Compact Bottom Bar: Short Note + AI Stylist */}
-          <div className="relative z-20 flex w-full flex-col items-center gap-1.5 pt-1">
-            <p className="max-w-[430px] rounded-full border border-black/8 bg-white/88 px-3.5 py-1 text-center text-[11px] leading-[1.35] text-[#1a1617] shadow-sm backdrop-blur-sm">
-              {activeCaption}
-            </p>
-
+          {/* Floating Compact Bottom Bar: AI Stylist (plus AI note when active) */}
+          <div className="pointer-events-none absolute inset-x-4 bottom-3 z-30 flex flex-col items-center gap-1.5">
+            {aiNote && (
+              <p className="pointer-events-auto max-w-[430px] rounded-full border border-black/8 bg-white/92 px-3.5 py-1 text-center text-[11px] leading-[1.35] text-[#1a1617] shadow-sm backdrop-blur-sm">
+                {aiNote}
+              </p>
+            )}
             <button
               type="button"
               disabled={aiLoading}
               onClick={() => void handleAiStylist()}
               data-testid="fitting-ai-stylist-btn"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0a0a0a] px-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-white shadow-sm transition-colors hover:bg-[#6b1d2a] disabled:opacity-55"
+              title={activeCaption}
+              className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0a0a0a]/95 px-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-white shadow-md backdrop-blur-sm transition-colors hover:bg-[#6b1d2a] disabled:opacity-55"
             >
               <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
               <span>{aiLoading ? "Подбираю..." : "ИИ-стилист"}</span>
