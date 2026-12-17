@@ -64,7 +64,7 @@ export function LookbookSection({ content, onAskSize }: LookbookSectionProps) {
   ];
 
   return (
-    <section id="atelier" ref={sectionRef} className="bg-[#d6d6d6] text-[#0a0a0a]">
+    <section id="atelier" ref={sectionRef} className="scroll-mt-24 bg-[#d6d6d6] text-[#0a0a0a]">
       {/* Editorial Split Banner ("BUILT FOR THE IN-BETWEEN") */}
       <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center overflow-hidden lg:min-h-[500px] lg:grid-cols-12">
         <div
@@ -89,18 +89,19 @@ export function LookbookSection({ content, onAskSize }: LookbookSectionProps) {
 
         <div
           data-atelier-block
-          className="relative h-[360px] w-full overflow-hidden sm:h-[440px] lg:col-span-6 lg:h-full lg:min-h-[500px]"
+          className="relative h-[420px] w-full overflow-hidden bg-[#d6d6d6] sm:h-[480px] lg:col-span-6 lg:h-[540px]"
         >
           <img
-            src="/images/editorial-portrait.jpg"
-            alt={`Редакционный портрет коллекции ${content.brand_name}`}
+            src="/images/editorial-female-portrait.jpg"
+            alt={`Женская коллекция ${content.brand_name}`}
             loading="lazy"
-            className="h-full w-full object-cover object-top grayscale"
-          />
-          {/* Seamless studio grey edge blend on left */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 hidden w-44 bg-gradient-to-r from-[#d6d6d6] via-[#d6d6d6]/70 to-transparent lg:block"
+            style={{
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
+              maskImage:
+                "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
+            }}
+            className="h-full w-full object-contain object-bottom"
           />
         </div>
       </div>

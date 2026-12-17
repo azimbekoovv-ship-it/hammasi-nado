@@ -15,20 +15,20 @@ const SHOWCASE_CATEGORIES = [
   {
     title: "Верхняя одежда",
     category: "Верхняя одежда",
-    image: "/images/cat-outerwear.jpg",
-    alt: "Модель в тёмном архитектурном тренче",
+    image: "/images/products/pin-01.jpg",
+    alt: "Бежевая укороченная женская куртка с накладными карманами",
   },
   {
     title: "Трикотаж и слои",
     category: "Трикотаж",
-    image: "/images/cat-layers.jpg",
-    alt: "Модель в объёмном тёмном трикотажном свитере",
+    image: "/images/products/pin-02.jpg",
+    alt: "Серый вязаный женский кардиган с воланом",
   },
   {
-    title: "Костюмы и комплекты",
-    category: "Костюмы и комплекты",
-    image: "/images/cat-bottoms.jpg",
-    alt: "Широкие тёмные брюки и комплекты",
+    title: "Брюки и джинсы",
+    category: "Брюки",
+    image: "/images/products/pin-05.jpg",
+    alt: "Чёрные широкие женские джинсы с диагональным швом",
   },
 ];
 
@@ -90,7 +90,7 @@ export function CategoryShowcaseStrip({
                 src={item.image}
                 alt={item.alt}
                 loading="lazy"
-                className="h-full w-full object-cover grayscale transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
               />
             </div>
 

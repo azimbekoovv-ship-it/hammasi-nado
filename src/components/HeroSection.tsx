@@ -77,7 +77,7 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
           >
             ТАШКЕНТ /
             <br />
-            УНИФОРМА
+            ЖЕНСКАЯ КАПСУЛА
           </p>
           <h1
             data-hero-reveal
@@ -107,13 +107,13 @@ export function HeroSection({ content, onAskSize }: HeroSectionProps) {
           </span>
         </div>
 
-        {/* LAYER 2 (FRONT): Striding Monochrome Model Cutout Occluding the Giant Letters */}
+        {/* LAYER 2 (FRONT): Female Editorial Model Cutout Occluding the Giant Letters */}
         <div className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center overflow-hidden">
           <img
             data-hero-model
-            src="/images/hero-model-cutout.png"
-            alt={`Модель в монохромном тренче ${content.brand_name}`}
-            className="h-[82%] max-h-[680px] w-auto object-contain object-bottom sm:h-[90%] lg:h-[94%]"
+            src="/images/hero-female-cutout.png"
+            alt={`Модель в женской коллекции ${content.brand_name}`}
+            className="h-[84%] max-h-[700px] w-auto object-contain object-bottom sm:h-[90%] lg:h-[94%]"
           />
         </div>
 

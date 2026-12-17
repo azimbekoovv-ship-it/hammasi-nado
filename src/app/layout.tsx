@@ -38,9 +38,9 @@ const molle = Molle({
 });
 
 export const metadata: Metadata = {
-  title: "Hammasi Nado (HN) — Архитектурная городская одежда в Ташкенте",
+  title: "Hammasi Nado (HN) — Женская одежда в Ташкенте",
   description:
-    "Hammasi Nado — монохромная коллекция современной одежды в Ташкенте. Цены в узбекских сумах, доставка по Узбекистану и ИИ-консультант.",
+    "Hammasi Nado — магазин современной женской одежды в Ташкенте. Цены в узбекских сумах, доставка по Узбекистану и ИИ-консультант.",
 };
 
 export const viewport: Viewport = {
@@ -60,13 +60,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${manrope.variable} ${montserrat.variable} ${jetbrainsMono.variable} ${molle.variable}`}
     >
-      <head>
+      <body className="min-h-screen bg-[var(--bg-page)] text-[var(--ink-primary)] antialiased">
         <Script
           src="https://telegram.org/js/telegram-web-app.js"
-          strategy="beforeInteractive"
+          strategy="afterInteractive"
         />
-      </head>
-      <body className="min-h-screen bg-[var(--bg-page)] text-[var(--ink-primary)] antialiased">
         {children}
       </body>
     </html>
