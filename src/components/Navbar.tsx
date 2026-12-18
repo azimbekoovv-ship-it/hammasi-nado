@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, Search, Send, ShoppingBag, Sparkles, User, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import type { StoreInfoTab } from "@/components/StoreInfoModal";
 
 interface NavbarProps {
   brandName: string;
@@ -12,6 +13,7 @@ interface NavbarProps {
   cartCount: number;
   onOpenCart: () => void;
   onOpenFittingRoom?: () => void;
+  onOpenInfo?: (tab: StoreInfoTab) => void;
   onSelectCategory?: (category: string) => void;
   onFocusSearch?: () => void;
   isTelegramMiniApp?: boolean;
@@ -19,11 +21,11 @@ interface NavbarProps {
 
 export function Navbar({
   brandName,
-  brandShortName,
   seasonLabel,
   cartCount,
   onOpenCart,
   onOpenFittingRoom,
+  onOpenInfo,
   onSelectCategory,
   onFocusSearch,
   isTelegramMiniApp = false,
@@ -35,6 +37,11 @@ export function Navbar({
     onSelectCategory?.(cat);
     const el = document.getElementById("catalog");
     el?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleInfoNav = (tab: StoreInfoTab) => {
+    setMobileOpen(false);
+    onOpenInfo?.(tab);
   };
 
   return (
@@ -49,11 +56,11 @@ export function Navbar({
         </a>
       </div>
 
-      {/* Main Centered Architectural Nav */}
+      {/* Main Architectural Nav */}
       <div className="border-b border-black/10 bg-[#e4e4e4]/92 backdrop-blur-md">
-        <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-3 items-center px-5 lg:px-8">
-          {/* Left Navigation */}
-          <div className="flex items-center">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {/* Left: Mobile Menu Toggle + Brand Logo + Primary 4 Navigation Links */}
+          <div className="flex items-center gap-3 lg:gap-6">
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
@@ -67,65 +74,68 @@ export function Navbar({
               )}
             </button>
 
+            {/* Brand Emblem Logo Directly Before Navigation Items */}
+            <Link
+              href="/"
+              aria-label={brandName}
+              data-testid="brand-logo-link"
+              className="inline-flex shrink-0 items-center transition-opacity duration-150 hover:opacity-80"
+            >
+              <img
+                src="/images/brand-logo.png"
+                alt={brandName}
+                className="h-9 w-9 rounded-[7px] object-cover shadow-[0_2px_8px_rgba(0,0,0,0.14)]"
+              />
+            </Link>
+
             <nav
-              className="hidden items-center gap-6 lg:flex"
+              className="hidden items-center gap-5 xl:gap-6 lg:flex"
               aria-label="Основная навигация"
             >
               <button
                 type="button"
                 onClick={() => handleCategoryNav("Все")}
-                className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
+                data-testid="nav-catalog"
+                className="whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.12em] text-[#0a0a0a]/85 transition-colors duration-150 hover:text-[#6b1d2a]"
               >
                 Каталог
               </button>
               <button
                 type="button"
-                onClick={() => handleCategoryNav("Верхняя одежда")}
-                className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
+                onClick={() => handleInfoNav("about")}
+                data-testid="nav-about"
+                className="whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.12em] text-[#0a0a0a]/85 transition-colors duration-150 hover:text-[#6b1d2a]"
               >
-                Верхняя одежда
+                О компании
               </button>
-              {onOpenFittingRoom && (
-                <button
-                  type="button"
-                  onClick={onOpenFittingRoom}
-                  data-testid="nav-fitting-room-btn"
-                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6b1d2a] transition-opacity duration-150 hover:opacity-75"
-                >
-                  <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  <span>Примерочная</span>
-                </button>
-              )}
-              <a
-                href="#atelier"
-                className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
+              <button
+                type="button"
+                onClick={() => handleInfoNav("delivery")}
+                data-testid="nav-delivery"
+                className="whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.12em] text-[#0a0a0a]/85 transition-colors duration-150 hover:text-[#6b1d2a]"
               >
-                Материалы
-              </a>
-              <a
-                href="#contact"
-                className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0a0a0a]/80 transition-colors duration-150 hover:text-[#0a0a0a]"
+                Условия доставки
+              </button>
+              <button
+                type="button"
+                onClick={() => handleInfoNav("returns")}
+                data-testid="nav-returns"
+                className="whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.12em] text-[#0a0a0a]/85 transition-colors duration-150 hover:text-[#6b1d2a]"
               >
-                Шоурум
-              </a>
+                Условия возврата
+              </button>
             </nav>
           </div>
 
-          {/* Center Bold Wordmark */}
+          {/* Center Bold Wordmark (Cleanly Balanced) */}
           <div className="flex justify-center">
             <Link
               href="/"
-              className="flex items-center gap-2 text-center text-[#0a0a0a] transition-opacity duration-150 hover:opacity-75"
+              className="flex items-center text-center text-[#0a0a0a] transition-opacity duration-150 hover:opacity-75"
             >
               <span
-                data-testid="brand-short-badge"
-                className="sr-only sm:not-sr-only sm:inline-flex sm:h-5 sm:items-center sm:bg-[#6b1d2a] sm:px-1.5 sm:font-mono sm:text-[10px] sm:font-medium sm:tracking-[0.08em] sm:text-white"
-              >
-                {brandShortName}
-              </span>
-              <span
                 data-testid="brand-full-name"
-                className="font-display text-[15px] font-extrabold uppercase tracking-[0.16em] sm:text-[18px]"
+                className="whitespace-nowrap font-display text-[14px] font-extrabold uppercase tracking-[0.16em] sm:text-[17px]"
               >
                 {brandName}
               </span>
@@ -133,7 +143,21 @@ export function Navbar({
           </div>
 
           {/* Right Minimal Icon Controls */}
-          <div className="flex items-center justify-end gap-1 sm:gap-3">
+          <div className="flex items-center justify-end gap-1 sm:gap-2.5">
+            {onOpenFittingRoom && (
+              <button
+                type="button"
+                onClick={onOpenFittingRoom}
+                data-testid="nav-fitting-room-btn"
+                title="Примерочная"
+                aria-label="Открыть примерочную"
+                className="hidden h-8 items-center gap-1.5 rounded-full border border-[#6b1d2a]/25 bg-white/75 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6b1d2a] transition-colors duration-150 hover:bg-[#6b1d2a] hover:text-white xl:inline-flex"
+              >
+                <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <span>Примерочная</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
@@ -210,10 +234,24 @@ export function Navbar({
               </button>
               <button
                 type="button"
-                onClick={() => handleCategoryNav("Верхняя одежда")}
-                className="py-1.5 text-left text-[12px] font-medium uppercase tracking-[0.16em] text-white/80"
+                onClick={() => handleInfoNav("about")}
+                className="py-1.5 text-left text-[12px] font-medium uppercase tracking-[0.16em] text-white/85"
               >
-                Верхняя одежда
+                О компании
+              </button>
+              <button
+                type="button"
+                onClick={() => handleInfoNav("delivery")}
+                className="py-1.5 text-left text-[12px] font-medium uppercase tracking-[0.16em] text-white/85"
+              >
+                Условия доставки
+              </button>
+              <button
+                type="button"
+                onClick={() => handleInfoNav("returns")}
+                className="py-1.5 text-left text-[12px] font-medium uppercase tracking-[0.16em] text-white/85"
+              >
+                Условия возврата
               </button>
               {onOpenFittingRoom && (
                 <button
@@ -225,23 +263,9 @@ export function Navbar({
                   className="inline-flex items-center gap-2 py-1.5 text-left text-[12px] font-semibold uppercase tracking-[0.16em] text-[#e3a3ad]"
                 >
                   <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  <span>Примерочная и образы</span>
+                  <span>Примерочная</span>
                 </button>
               )}
-              <a
-                href="#atelier"
-                onClick={() => setMobileOpen(false)}
-                className="py-1.5 text-[12px] font-medium uppercase tracking-[0.16em] text-white/80"
-              >
-                Материалы
-              </a>
-              <a
-                href="#contact"
-                onClick={() => setMobileOpen(false)}
-                className="py-1.5 text-[12px] font-medium uppercase tracking-[0.16em] text-white/80"
-              >
-                Шоурум и связь
-              </a>
               {!isTelegramMiniApp && (
                 <div className="mt-2 flex gap-5 border-t border-white/15 pt-3">
                   <Link

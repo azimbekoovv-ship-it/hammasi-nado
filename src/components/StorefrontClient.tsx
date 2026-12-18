@@ -13,6 +13,10 @@ import { HeroSection } from "@/components/HeroSection";
 import { LookbookSection } from "@/components/LookbookSection";
 import { Navbar } from "@/components/Navbar";
 import { ProductModal } from "@/components/ProductModal";
+import {
+  StoreInfoModal,
+  type StoreInfoTab,
+} from "@/components/StoreInfoModal";
 import type { CartItem, Product, SiteContent } from "@/types/store";
 
 interface StorefrontClientProps {
@@ -36,6 +40,7 @@ export function StorefrontClient({
   const [fittingRoomProduct, setFittingRoomProduct] = useState<Product | null>(
     null
   );
+  const [infoModalTab, setInfoModalTab] = useState<StoreInfoTab | null>(null);
   const [assistantPrompt, setAssistantPrompt] = useState<{
     text: string;
     nonce: number;
@@ -121,6 +126,7 @@ export function StorefrontClient({
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         onOpenFittingRoom={() => handleOpenFittingRoom(null)}
+        onOpenInfo={(tab) => setInfoModalTab(tab)}
         onSelectCategory={setSelectedCategory}
         onFocusSearch={() => {
           setTimeout(() => searchInputRef.current?.focus(), 350);
@@ -188,6 +194,13 @@ export function StorefrontClient({
         onClose={() => setFittingRoomOpen(false)}
         onAddLookToCart={handleAddLookToCart}
         onSelectProductDetail={(product) => setActiveProduct(product)}
+      />
+
+      <StoreInfoModal
+        openTab={infoModalTab}
+        content={initialContent}
+        onChangeTab={setInfoModalTab}
+        onClose={() => setInfoModalTab(null)}
       />
 
       <CartDrawer
