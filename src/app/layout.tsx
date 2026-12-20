@@ -41,6 +41,10 @@ export const metadata: Metadata = {
   title: "Hammasi Nado (HN) — Женская одежда в Ташкенте",
   description:
     "Hammasi Nado — магазин современной женской одежды в Ташкенте. Цены в узбекских сумах, доставка по Узбекистану и ИИ-консультант.",
+  robots:
+    process.env.SITE_PUBLIC === "true"
+      ? { index: true, follow: true }
+      : { index: false, follow: false, nocache: true },
 };
 
 export const viewport: Viewport = {
